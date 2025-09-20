@@ -16,6 +16,7 @@ from package.pygame.internal_types.data import Data
 from package.pygame.widgets.candle_display.candle_display import CandleDisplay
 from package.pygame.widgets.spacer import Spacer
 from package.pygame.utilities.colours import *
+from package.pygame.internal_types.candle import Candle
 
 # Consts
 ASPECT_RATIO = 16 / 10
@@ -27,7 +28,7 @@ MIN_WIDTH = 800
 
 
 class Window:
-    def __init__(self, width: int = 800, height: int = 600):
+    def __init__(self, test_candles: list[Candle] | None = None):
         pygame.init()
         pygame.display.set_caption("FRACTAL Live Chart")
         self._screen = pygame.display.set_mode((INITIAL_WIDTH, INITIAL_HEIGHT))
@@ -35,6 +36,9 @@ class Window:
         self._running = True
         self._data = Data()
         self._queue = Queue()
+
+        if test_candles:
+            self.update_queue(test_candles)
 
         self.render_loop()
 
@@ -62,16 +66,19 @@ class Window:
 
             # Grab latest data if available
             while not self._queue.empty():
-                self._data = self._data.populate_candles_from_fractal(self._queue.get())
+                self._data = Data(self._queue.get())
 
             # Draw widgets to canvas
-            widgets = [
-                CandleDisplay(current_width, current_height, 25, 1, 74.5, 80),
-                Spacer(current_width, current_height, 0.5, 1, 24, 98),
-                Spacer(current_width, current_height, 25, 82, 74.5, 17),
-            ]
-            for widgets in widgets:
-                widgets.draw(self._screen, (current_width, current_height))
+            if self._data:
+                widgets = [
+                    CandleDisplay(
+                        self._data, current_width, current_height, 25, 1, 74.5, 80
+                    ),
+                    Spacer(current_width, current_height, 0.5, 1, 24, 98),
+                    Spacer(current_width, current_height, 25, 82, 74.5, 17),
+                ]
+                for widgets in widgets:
+                    widgets.draw(self._screen, (current_width, current_height))
 
             pygame.display.flip()
             self._clock.tick(30)

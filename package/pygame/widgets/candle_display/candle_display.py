@@ -13,13 +13,14 @@ import pygame
 # Local
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
-
 from package.pygame.widgets.candle_display.elements import *
+from package.pygame.internal_types.data import Data
 
 
 class CandleDisplay(Widget):
     def __init__(
             self,
+            data: Data,
             parent_width: int,
             parent_height: int,
             x_start_perc: float,
@@ -30,11 +31,14 @@ class CandleDisplay(Widget):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
+        candle_data, features = data.get_data_for_selected_timescale()
+        price_low, price_high = data.find_price_value_range()
+
         current_width, current_height = self.get_size()
         self.children: list[Widget] = [
             Grid(current_width, current_height, 3, 4, 90, 90),
             Candles(current_width, current_height, 3, 14, 77, 68),
-            Indicators(current_width, current_height, x_start_perc, y_start_perc, width_perc, height_perc),
+            Indicators(current_width, current_height, 3, 14, 77, 68),
             Cursor(current_width, current_height, 3, 4, 91, 90),
             PriceLine(current_width, current_height, 3, 4, 91, 90),
             TextOverlay(current_width, current_height, 3, 3, 90, 90)

@@ -11,14 +11,15 @@
 
 # Local
 from package.pygame.window import Window
+from package.pygame.internal_types.candle import Candle
 
 global pygame_window
 
 
-def start_visual():
+def start_visual(test_candles: list[Candle] | None = None):
     """ Initialises pygame window and starts rendering loop """
     global pygame_window
-    pygame_window = Window()
+    pygame_window = Window(test_candles)
 
 def stop_visual():
     """ Gracefully terminates pygame window """
@@ -26,9 +27,9 @@ def stop_visual():
     if pygame_window:
         pygame_window.stop()
 
-def update_data(new_candles, new_trades):
+def update_data(new_candles):
     """ Update data in the pygame window """
     global pygame_window
     if pygame_window:
         # TODO: This...
-        pygame_window.update_data(new_candles, new_trades)
+        pygame_window.update_queue(new_candles)

@@ -11,7 +11,9 @@
 
 # Local
 from package import controller
+from package.pygame.internal_types.candle import test_candle
 
 
 if __name__ == "__main__":
-    controller.start_visual()
+    test_candles = [test_candle(high=100_000, low=60_000) for _ in range(32)]
+    controller.start_visual(test_candles)

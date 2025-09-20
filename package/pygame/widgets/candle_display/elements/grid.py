@@ -24,22 +24,20 @@ class Grid(Widget):
             y_start_perc: float,
             width_perc: float,
             height_perc: float,
-            rows: int = 10,
-            cols: int = 10,
             prices = None,
             times = None
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, border_radius=0
         )
-        self.rows = rows
-        self.cols = cols
+        self.rows = len(prices) if prices else 10
+        self.cols = len(times) if times else 8
         self.line_colour = MED_BLUE
         self.line_width = 1
         self.font = pygame.font.SysFont("Impact", int(self._width / 70))
 
-        self.prices = prices if prices else [100000] * rows
-        self.times = [["15:31:01", "21.01.25"] for _ in range(cols)]
+        self.prices = prices if prices else [100000] * self.rows
+        self.times = [["15:31:01", "21.01.25"] for _ in range(self.cols)]
 
     def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int]):
         # Update geometry
