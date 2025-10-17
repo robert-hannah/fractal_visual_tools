@@ -23,7 +23,7 @@ class Candle:
 
 
 
-def test_candle(low: int = 400, high: int = 10) -> Candle:
+def test_candle(low: int = 60_000, high: int = 100_000) -> Candle:
     quart = int((high - low) / 4)
     return Candle(
         timestamp_ms=int(randint(0, 1000000000)),

@@ -27,7 +27,13 @@ class Spacer(Widget):
     ):
         super().__init__(parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG)
 
-    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int] = (0, 0)):
+    def draw(
+            self,
+            surface: pygame.Surface,
+            parent_size: tuple[int, int],
+            parent_position: tuple[int, int] = (0, 0),
+            **kwargs
+    ):
         self.update_with_parent(*parent_size, *parent_position)
         pygame.draw.rect(
             surface,

@@ -15,24 +15,29 @@ from package.pygame.internal_types.timescale import Timescale
 
 
 class Data:
-    def __init__(self, candles=None):
+    def __init__(self):
         self.candles: dict[Timescale, list[Candle]] = {}
-        self.features: dict[Timescale, list[int]] = {}
-        # self.trades: dict[Timescale, list[Candle]] = {}
+        # self.features: dict[Timescale, list[int]] = {}
         self.selected_timescale: Timescale = Timescale.M1
+        self._is_none = True
 
-        if candles:
-            self.populate_candles_from_fractal(candles)
+    def is_not_none(self):
+        # This is weird here but makes sense in the bigger picture
+        return not self._is_none
 
-
-    def populate_candles_from_fractal(self, candles):
+    def populate_from_fractal(self, candles):
+        self._is_none = False
+        # TODO: Hmmmm
         self.candles[self.selected_timescale] = candles
-        self.features[self.selected_timescale] = []
+        # self.features[self.selected_timescale] = []
 
-    def get_data_for_selected_timescale(self):
-        return self.candles[self.selected_timescale], self.features[self.selected_timescale]
+    def get_candles_for_selected_timescale(self) -> list[Candle]:
+        return self.candles[self.selected_timescale]
 
-    def find_price_value_range(self):
+    # def get_features_for_selected_timescale(self):
+        # return self.features[self.selected_timescale]
+
+    def find_price_value_range(self) -> tuple[float, float]:
         return (
             min([candle.l for candle in self.candles[self.selected_timescale]]),
             max([candle.h for candle in self.candles[self.selected_timescale]]),

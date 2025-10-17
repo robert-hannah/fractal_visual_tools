@@ -6,6 +6,7 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+import time
 
 # Package
 
@@ -15,5 +16,10 @@ from package.pygame.internal_types.candle import test_candle
 
 
 if __name__ == "__main__":
-    test_candles = [test_candle(high=100_000, low=60_000) for _ in range(32)]
-    controller.start_visual(test_candles)
+    controller.start_visual()
+
+    while True:
+        time.sleep(2)
+        test_candles = [test_candle() for _ in range(32)]
+        controller.update_data(test_candles)
+        # time.sleep(10000)

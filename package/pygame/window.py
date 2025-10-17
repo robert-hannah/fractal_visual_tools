@@ -7,6 +7,7 @@
 
 # Standard
 from queue import Queue
+from threading import Thread
 
 # Package
 import pygame
@@ -29,20 +30,22 @@ MIN_WIDTH = 800
 
 class Window:
     def __init__(self, test_candles: list[Candle] | None = None):
-        pygame.init()
-        pygame.display.set_caption("FRACTAL Live Chart")
-        self._screen = pygame.display.set_mode((INITIAL_WIDTH, INITIAL_HEIGHT))
-        self._clock = pygame.time.Clock()
         self._running = True
         self._data = Data()
         self._queue = Queue()
+        self.thread = Thread(target=self._render_loop, daemon=True)
 
         if test_candles:
             self.update_queue(test_candles)
 
-        self.render_loop()
+        self.thread.start()
 
-    def render_loop(self):
+    def _render_loop(self):
+        pygame.init()
+        pygame.display.set_caption("FRACTAL Live Chart")
+        self._screen = pygame.display.set_mode((INITIAL_WIDTH, INITIAL_HEIGHT))
+        self._clock = pygame.time.Clock()
+
         while self._running:
             # Clear the previous frame
             self._screen.fill(color=DARK_BG)
@@ -65,20 +68,20 @@ class Window:
                     self._running = False
 
             # Grab latest data if available
-            while not self._queue.empty():
-                self._data = Data(self._queue.get())
+            if not self._queue.empty():
+                self._data.populate_from_fractal(self._queue.get())
 
             # Draw widgets to canvas
-            if self._data:
-                widgets = [
+            widgets = \
+                [
                     CandleDisplay(
-                        self._data, current_width, current_height, 25, 1, 74.5, 80
+                        current_width, current_height, 25, 1, 74.5, 80
                     ),
                     Spacer(current_width, current_height, 0.5, 1, 24, 98),
                     Spacer(current_width, current_height, 25, 82, 74.5, 17),
                 ]
-                for widgets in widgets:
-                    widgets.draw(self._screen, (current_width, current_height))
+            for widgets in widgets:
+                widgets.draw(self._screen, (current_width, current_height), data=self._data)
 
             pygame.display.flip()
             self._clock.tick(30)
@@ -89,3 +92,4 @@ class Window:
 
     def update_queue(self, new_data):
         self._queue.put(new_data)
+        # print("Candles updated")

@@ -6,6 +6,7 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+from copy import deepcopy
 
 # Package
 import pygame
@@ -13,7 +14,7 @@ import pygame
 # Local
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
-from package.pygame.internal_types.candle import test_candle
+from package.pygame.internal_types.data import Data
 
 
 class Candles(Widget):
@@ -30,14 +31,31 @@ class Candles(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc
         )
 
-    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int]):
+    def draw(
+            self,
+            surface: pygame.Surface,
+            parent_size: tuple[int, int],
+            parent_position: tuple[int, int],
+            data: Data = Data(),
+            price_pixel_scale_factor: float = 0.0,
+            price_pixel_offset: float = 0.0
+    ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
 
         # Draw candle_display
+        candles = deepcopy(data.get_candles_for_selected_timescale())
         spacer = self._width / (32 * 6)
         x = self._x + spacer
-        for candle in [test_candle(high=self._y + self._height, low=self._y) for _ in range(32)]:
+
+        for candle in candles:
+            # Scale for screen
+            candle.o = candle.o * price_pixel_scale_factor + price_pixel_offset
+            candle.h = candle.h * price_pixel_scale_factor + price_pixel_offset
+            candle.l = candle.l * price_pixel_scale_factor + price_pixel_offset
+            candle.c = candle.c * price_pixel_scale_factor + price_pixel_offset
+
+            # Draw candle
             color = GREEN if candle.c >= candle.o else RED
             pygame.draw.line(surface, color, (x + 2.5 * spacer, candle.h), (x + 2.5 * spacer, candle.l), 1)
             pygame.draw.rect(surface, color, (x - 2, min(candle.o, candle.c), spacer * 5, abs(candle.c - candle.o)))

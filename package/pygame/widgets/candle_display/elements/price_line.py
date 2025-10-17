@@ -13,6 +13,7 @@ import pygame
 # Local
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
+from package.pygame.internal_types.data import Data
 
 
 class PriceLine(Widget):
@@ -32,7 +33,15 @@ class PriceLine(Widget):
         self.font = pygame.font.SysFont("Impact", int(self._width / 70))
         self.value = value
 
-    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int]):
+    def draw(
+            self,
+            surface: pygame.Surface,
+            parent_size: tuple[int, int],
+            parent_position: tuple[int, int] = (0, 0),
+            data: Data = Data(),
+            price_pixel_scale_factor: float = 0.0,
+            price_pixel_offset: float = 0.0
+    ):
         self.update_with_parent(*parent_size, *parent_position)
 
         x, y = self.get_position()

@@ -13,6 +13,7 @@ import pygame
 # Local
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
+from package.pygame.internal_types.data import Data
 
 
 class Grid(Widget):
@@ -39,7 +40,15 @@ class Grid(Widget):
         self.prices = prices if prices else [100000] * self.rows
         self.times = [["15:31:01", "21.01.25"] for _ in range(self.cols)]
 
-    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int]):
+    def draw(
+            self,
+            surface: pygame.Surface,
+            parent_size: tuple[int, int],
+            parent_position: tuple[int, int] = (0, 0),
+            data: Data = Data(),
+            price_pixel_scale_factor: float = 0.0,
+            price_pixel_offset: float = 0.0
+    ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
 

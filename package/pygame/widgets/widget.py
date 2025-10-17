@@ -58,7 +58,7 @@ class Widget(ABC):
         pass
 
     @abstractmethod
-    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int]):
+    def draw(self, surface: pygame.Surface, parent_size: tuple[int, int], parent_position: tuple[int, int], **kwargs):
         self.update_with_parent(*parent_size, *parent_position)
         pygame.draw.rect(
             surface,
