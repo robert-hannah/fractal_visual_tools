@@ -14,6 +14,7 @@ import pygame
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class Cursor(Widget):
@@ -29,8 +30,7 @@ class Cursor(Widget):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc
         )
-        self.value = 100000.0
-        self.font = pygame.font.SysFont("Impact", int(self._width / 70))
+        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
 
     def draw(
             self,
@@ -38,8 +38,7 @@ class Cursor(Widget):
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
             data: Data = Data(),
-            price_pixel_scale_factor: float = 0.0,
-            price_pixel_offset: float = 0.0
+            price_to_pixel_calc: PriceToPixelCalc = None
     ):
         # Update widget geometry relative to parent
         self.update_with_parent(*parent_size, *parent_position)
@@ -61,8 +60,8 @@ class Cursor(Widget):
                 surface, ACCENT,(self._x, mouse_y), (self._x + self._width, mouse_y),1
             )
 
-            # --- Draw value label on right ---
-            label_text = f"${self.value:,.2f}"
+            # Draw value label
+            label_text = f"${price_to_pixel_calc.find_price_from_pixel(mouse_y):,.2f}"
             label_surface = self.font.render(label_text, True, MED_BLUE)
 
             # Place a small filled background behind text (optional, for contrast)

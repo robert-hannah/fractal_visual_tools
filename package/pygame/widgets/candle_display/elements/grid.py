@@ -6,14 +6,18 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+from copy import deepcopy
+from datetime import datetime
 
 # Package
 import pygame
+from numpy import abs
 
 # Local
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class Grid(Widget):
@@ -25,20 +29,18 @@ class Grid(Widget):
             y_start_perc: float,
             width_perc: float,
             height_perc: float,
-            prices = None,
-            times = None
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, border_radius=0
         )
-        self.rows = len(prices) if prices else 10
-        self.cols = len(times) if times else 8
+        self.rows = 10
+        self.cols = 9
         self.line_colour = MED_BLUE
         self.line_width = 1
-        self.font = pygame.font.SysFont("Impact", int(self._width / 70))
+        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
 
-        self.prices = prices if prices else [100000] * self.rows
-        self.times = [["15:31:01", "21.01.25"] for _ in range(self.cols)]
+        # self.prices = prices if prices else [100000] * self.rows
+        # self.times = [["15:31:01", "21.01.25"] for _ in range(self.cols)]
 
     def draw(
             self,
@@ -46,8 +48,7 @@ class Grid(Widget):
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
             data: Data = Data(),
-            price_pixel_scale_factor: float = 0.0,
-            price_pixel_offset: float = 0.0
+            price_to_pixel_calc: PriceToPixelCalc = None
     ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
@@ -55,6 +56,10 @@ class Grid(Widget):
         # Compute spacing
         row_height = self._height / self.rows
         col_width = self._width / self.cols
+
+        # Grab candles to get times
+        candles = deepcopy(data.get_candles_for_selected_timescale())
+        # candles.reverse()  # TODO: Maybe temporary?
 
         # --- Horizontal lines + price labels ---
         for i in range(1, self.rows):
@@ -67,8 +72,8 @@ class Grid(Widget):
             )
 
             # Price label (align right edge)
-            if i < len(self.prices):
-                label_text = f"${self.prices[i]:,.2f}"
+            if i < self.rows:
+                label_text = f"${price_to_pixel_calc.find_price_from_pixel(y):,.0f}"
                 label_surface = self.font.render(label_text, True, WHITE)
                 label_rect = label_surface.get_rect(midleft=(self._x + self._width + self._width / 80, y))
                 surface.blit(label_surface, label_rect)
@@ -84,8 +89,13 @@ class Grid(Widget):
             )
 
             # Time label (align bottom edge)
-            if j < len(self.times):
-                for k, line in enumerate(self.times[j]):
+            if j < self.cols:
+                # Get and format time
+                index = abs(j - 8) * 4
+                candle_time_s = datetime.fromtimestamp(candles[index].timestamp_ms / 1000)
+                formatted_time = [candle_time_s.strftime("%H:%M"), candle_time_s.strftime("%d.%m.%y")]
+                # Print both items above each other
+                for k, line in enumerate(formatted_time):
                     label_surface = self.font.render(line, True, WHITE)
                     label_rect = label_surface.get_rect(midtop=(x, self._y + self._height + 5 + k * 16))
                     surface.blit(label_surface, label_rect)

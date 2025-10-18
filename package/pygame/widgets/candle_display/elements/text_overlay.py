@@ -6,6 +6,9 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+from math import floor
+from copy import deepcopy
+# from datetime import datetime
 
 # Package
 import pygame
@@ -14,6 +17,7 @@ import pygame
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class TextOverlay(Widget):
@@ -30,8 +34,7 @@ class TextOverlay(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc
         )
 
-        self.font = pygame.font.SysFont("Impact", int(self._width / 50))
-        self.ohlc = {"O": 100000, "H": 100000, "L": 100000, "C": 100000}
+        self.font = pygame.font.SysFont("verdana", int(self._width / 55))
         # self.indicators = indicators
         self.pair = "BTC/USD"
 
@@ -42,15 +45,35 @@ class TextOverlay(Widget):
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
             data: Data = Data(),
-            price_pixel_scale_factor: float = 0.0,
-            price_pixel_offset: float = 0.0
+            price_to_pixel_calc: PriceToPixelCalc = None
     ):
         self.update_with_parent(*parent_size, *parent_position)
 
+        candle_width_plus_spacer = (self._width / (32 * 6)) * 6
+        mouse_x, mouse_y = pygame.mouse.get_pos()
         x, y = self.get_position()
 
-        # --- Draw pair + OHLC row ---
-        ohlc_text = f"{self.pair}   O:{self.ohlc['O']}  H:{self.ohlc['H']}  L:{self.ohlc['L']}  C:{self.ohlc['C']}"
+        candle_index = floor((mouse_x - self._x) / candle_width_plus_spacer)
+        if 0 <= candle_index <= 31:
+            candles = deepcopy(data.get_candles_for_selected_timescale())
+            candles.reverse()  # TODO: Maybe temporary?
+            candle = candles[candle_index]
+
+            # candle_time_s = datetime.fromtimestamp(candle.timestamp_ms / 1000)
+            # formatted_time = [candle_time_s.strftime("%H:%M:%S"), candle_time_s.strftime("%d.%m.%y")]
+
+            # --- Draw pair + OHLC row ---
+            ohlc_text = (f"{self.pair}   "
+                         f"Open: ${candle.o:,.2f}  "
+                         f"High: ${candle.h:,.2f}  "
+                         f"Low: ${candle.l:,.2f}  "
+                         f"Close: ${candle.c:,.2f}"
+                         # f"Time: {formatted_time}"
+                         )
+
+        else:
+            # --- Draw pair ---
+            ohlc_text = f"{self.pair}"
         ohlc_surface = self.font.render(ohlc_text, True, ACCENT)
         surface.blit(ohlc_surface, (x, y))
 

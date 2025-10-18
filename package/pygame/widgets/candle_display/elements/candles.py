@@ -15,6 +15,7 @@ import pygame
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class Candles(Widget):
@@ -37,26 +38,28 @@ class Candles(Widget):
             parent_size: tuple[int, int],
             parent_position: tuple[int, int],
             data: Data = Data(),
-            price_pixel_scale_factor: float = 0.0,
-            price_pixel_offset: float = 0.0
+            price_to_pixel_calc: PriceToPixelCalc = None
     ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
 
         # Draw candle_display
         candles = deepcopy(data.get_candles_for_selected_timescale())
-        spacer = self._width / (32 * 6)
+        candles.reverse()  # Make sure we draw the latest candle first TODO: Maybe temporary?
+        spacer = self._width / (32 * 6.06)
         x = self._x + spacer
 
         for candle in candles:
+            # Get candle colour before we fuck with the prices
+            color = GREEN if candle.c >= candle.o else RED
+
             # Scale for screen
-            candle.o = candle.o * price_pixel_scale_factor + price_pixel_offset
-            candle.h = candle.h * price_pixel_scale_factor + price_pixel_offset
-            candle.l = candle.l * price_pixel_scale_factor + price_pixel_offset
-            candle.c = candle.c * price_pixel_scale_factor + price_pixel_offset
+            candle.o = price_to_pixel_calc.find_pixel_from_price(candle.o)
+            candle.h = price_to_pixel_calc.find_pixel_from_price(candle.h)
+            candle.l = price_to_pixel_calc.find_pixel_from_price(candle.l)
+            candle.c = price_to_pixel_calc.find_pixel_from_price(candle.c)
 
             # Draw candle
-            color = GREEN if candle.c >= candle.o else RED
-            pygame.draw.line(surface, color, (x + 2.5 * spacer, candle.h), (x + 2.5 * spacer, candle.l), 1)
-            pygame.draw.rect(surface, color, (x - 2, min(candle.o, candle.c), spacer * 5, abs(candle.c - candle.o)))
+            pygame.draw.line(surface, color, (x + 2.25 * spacer, candle.h), (x + 2.25 * spacer, candle.l), 1)
+            pygame.draw.rect(surface, color, (x, min(candle.o, candle.c), spacer * 5, abs(candle.c - candle.o)))
             x += spacer * 6

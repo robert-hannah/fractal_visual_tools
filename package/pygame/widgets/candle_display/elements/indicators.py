@@ -14,6 +14,7 @@ import pygame
 from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class Indicators(Widget):
@@ -36,8 +37,7 @@ class Indicators(Widget):
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
             data: Data = Data(),
-            price_pixel_scale_factor: float = 0.0,
-            price_pixel_offset: float = 0.0
+            price_to_pixel_calc: PriceToPixelCalc = None
     ):
         self.update_with_parent(*parent_size, *parent_position)
 

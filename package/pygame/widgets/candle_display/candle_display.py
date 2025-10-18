@@ -15,6 +15,7 @@ from package.pygame.widgets.widget import Widget
 from package.pygame.utilities.colours import *
 from package.pygame.widgets.candle_display.elements import *
 from package.pygame.internal_types.data import Data
+from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 
 
 class CandleDisplay(Widget):
@@ -32,13 +33,32 @@ class CandleDisplay(Widget):
         )
 
         current_width, current_height = self.get_size()
+        self.standard_wid_size = (3, 4, 90, 90)
+
         self.children: list[Widget] = [
-            Grid(current_width, current_height, 3, 4, 90, 90),
-            Candles(current_width, current_height, 3, 12, 82, 74),
-            Indicators(current_width, current_height, 3, 12, 82, 74),
-            Cursor(current_width, current_height, 3, 4, 91, 90),
-            PriceLine(current_width, current_height, 3, 4, 91, 90),
-            TextOverlay(current_width, current_height, 3, 3, 90, 90)
+            Grid(
+                current_width, current_height, *self.standard_wid_size
+            ),
+            Candles(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] - 8, self.standard_wid_size[3]
+            ),
+            Indicators(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] - 8, self.standard_wid_size[3]
+            ),
+            Cursor(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] + 1, self.standard_wid_size[3]
+            ),
+            PriceLine(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] + 1, self.standard_wid_size[3]
+            ),
+            TextOverlay(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1] - 2,
+                self.standard_wid_size[2] - 8, self.standard_wid_size[3]
+            )
         ]
 
     def draw(
@@ -58,15 +78,17 @@ class CandleDisplay(Widget):
         )
 
         if data.is_not_none():
-            # Find candle prices -> pixel scaling
-            pixel_min, pixel_max = self._y + self._height * 0.12, self._y + self._height * (0.12 + 0.74)
-            price_min, price_max = data.find_price_value_range()
-            price_pixel_scale_factor = (pixel_min - pixel_max) / (price_max - price_min)
-            price_pixel_offset = pixel_max - price_min * price_pixel_scale_factor
+            # Build price conversion calc
+            calc = PriceToPixelCalc(
+                pixel_min=self._y + self._height * self.standard_wid_size[1] / 100,
+                pixel_max=self._y + self._height * (self.standard_wid_size[1] + self.standard_wid_size[3]) / 100,
+                price_min=data.find_price_value_range()[0],
+                price_max=data.find_price_value_range()[1]
+            )
 
             # Draw children
             for child in self.children:
                 child.draw(
                     surface, parent_size=self.get_size(), parent_position=self.get_position(), data=data,
-                    price_pixel_scale_factor=price_pixel_scale_factor, price_pixel_offset=price_pixel_offset
+                    price_to_pixel_calc=calc
                 )
