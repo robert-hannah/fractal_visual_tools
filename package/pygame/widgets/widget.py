@@ -34,10 +34,10 @@ class Widget(ABC):
         self.bg_colour = bg_colour
         self.border_radius = border_radius
 
-        self._x = int(parent_width * x_start_perc)
-        self._y = int(parent_height * y_start_perc)
-        self._width = int(parent_width * width_perc / 100)
-        self._height = int(parent_height * height_perc / 100)
+        self._x = int(parent_width * self.x_start_perc)
+        self._y = int(parent_height * self.y_start_perc)
+        self._width = int(parent_width * self.width_perc)
+        self._height = int(parent_height * self.height_perc)
 
     def update_with_parent(self, parent_width: int, parent_height: int, parent_x: int = 0, parent_y: int = 0):
         self._x = int(parent_width * self.x_start_perc) + parent_x
@@ -47,6 +47,9 @@ class Widget(ABC):
 
     def get_size(self) -> tuple[int, int]:
         return self._width, self._height
+
+    def get_rect(self) -> pygame.Rect:
+        return pygame.Rect(self._x, self._y, self._width, self._height)
 
     def get_position(self) -> tuple[int, int]:
         return self._x, self._y

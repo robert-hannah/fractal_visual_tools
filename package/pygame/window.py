@@ -15,6 +15,7 @@ import pygame
 # Local
 from package.pygame.internal_types.data import Data
 from package.pygame.widgets.candle_display.candle_display import CandleDisplay
+from package.pygame.widgets.timescale_selector.timescale_selector import TimescaleSelector
 from package.pygame.widgets.spacer import Spacer
 from package.pygame.utilities.colours import *
 from package.pygame.internal_types.candle import Candle
@@ -62,26 +63,38 @@ class Window:
                 current_height = int(current_width / ASPECT_RATIO)
                 self._screen = pygame.display.set_mode((current_width, current_height))
 
-            # Handle events
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    self._running = False
+            # Generate widgets
+            widgets = \
+                [
+                    Spacer(current_width, current_height, 0.5, 1, 99, 4),
+                    CandleDisplay(
+                        current_width, current_height, 25, 6, 74.5, 75
+                    ),
+                    Spacer(current_width, current_height, 0.5, 6, 24, 25),
+                    TimescaleSelector(
+                        current_width, current_height, 0.5, 32, 24, 5,
+                        self._data
+                    ),
+                    Spacer(current_width, current_height, 0.5, 38, 24, 43),
+                    Spacer(current_width, current_height, 0.5, 82, 99, 17),
+                ]
 
             # Grab latest data if available
             if not self._queue.empty():
                 self._data.populate_from_fractal(self._queue.get())
 
-            # Draw widgets to canvas
-            widgets = \
-                [
-                    CandleDisplay(
-                        current_width, current_height, 25, 1, 74.5, 80
-                    ),
-                    Spacer(current_width, current_height, 0.5, 1, 24, 98),
-                    Spacer(current_width, current_height, 25, 82, 74.5, 17),
-                ]
-            for widgets in widgets:
-                widgets.draw(self._screen, (current_width, current_height), data=self._data)
+            # Draw widgets with data
+            for widget in widgets:
+                widget.draw(self._screen, (current_width, current_height), data=self._data)
+
+            # Handle events - done down here so widgets can draw and update first
+            for event in pygame.event.get():
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    for widget in widgets:
+                        widget.on_click(event)
+
+                if event.type == pygame.QUIT:
+                    self._running = False
 
             pygame.display.flip()
             self._clock.tick(30)

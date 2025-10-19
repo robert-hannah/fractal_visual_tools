@@ -14,7 +14,7 @@
 
 class PriceToPixelCalc:
     def __init__(self, pixel_min, pixel_max, price_min, price_max):
-        self._candle_upper_bound_px = pixel_min * 2.5
+        self._candle_upper_bound_px = pixel_min * 1.5
         self._candle_lower_bound_px = pixel_max * 0.94
 
         self.price_pixel_scale_factor = (

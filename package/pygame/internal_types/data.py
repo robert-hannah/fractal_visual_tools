@@ -27,8 +27,12 @@ class Data:
 
     def populate_from_fractal(self, candles):
         self._is_none = False
-        # TODO: Hmmmm
-        self.candles[self.selected_timescale] = candles
+        self.candles[Timescale.M1] = candles
+        self.candles[Timescale.M5] = candles
+        self.candles[Timescale.M15] = candles
+        self.candles[Timescale.M30] = candles
+        self.candles[Timescale.H1] = candles
+        self.candles[Timescale.H4] = candles
         # self.features[self.selected_timescale] = []
 
     def get_candles_for_selected_timescale(self) -> list[Candle]:

@@ -58,4 +58,4 @@ class PriceLine(Widget):
         # Place a small filled background behind text (optional, for contrast)
         label_rect = label_surface.get_rect(midleft=(x + w, y))
         pygame.draw.rect(surface, CYAN, label_rect.inflate(self._height / 80, self._width / 80), border_radius=4)
-        surface.blit(label_surface, label_rect),
+        surface.blit(label_surface, label_rect)

@@ -28,7 +28,7 @@ if __name__ == "__main__":
         if is_rand:
             test_candles = [test_candle() for _ in range(32)]
             controller.update_data(test_candles)
-            time.sleep(2000)
+            time.sleep(5)
             is_rand = False
 
         else:
