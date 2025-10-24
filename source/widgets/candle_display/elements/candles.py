@@ -12,10 +12,10 @@ from copy import deepcopy
 import pygame
 
 # Local
-from package.pygame.widgets.widget import Widget
-from package.pygame.utilities.colours import *
-from package.pygame.internal_types.data import Data
-from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from source.widgets.widget import Widget
+from source.internal_types.data import Data
+from source.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from source.utilities.colours import *
 
 
 class Candles(Widget):
@@ -45,7 +45,7 @@ class Candles(Widget):
 
         # Draw candle_display
         candles = deepcopy(data.get_candles_for_selected_timescale())
-        candles.reverse()  # Make sure we draw the latest candle first TODO: Maybe temporary?
+        candles.reverse()  # Make sure we draw the latest candle last (far right)
         spacer = self._width / (32 * 6.06)
         x = self._x + spacer
 

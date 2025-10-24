@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 import pygame
 
 # Local
-from package.pygame.utilities.colours import *
+from source.utilities.colours import *
 
 
 class Widget(ABC):

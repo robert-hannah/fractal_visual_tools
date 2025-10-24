@@ -10,8 +10,8 @@
 # Package
 
 # Local
-from package.pygame.window import Window
-from package.pygame.internal_types.candle import Candle
+from source.window import Window
+from source.internal_types.candle import Candle
 
 global pygame_window
 

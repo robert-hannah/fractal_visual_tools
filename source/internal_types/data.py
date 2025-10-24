@@ -10,8 +10,8 @@
 # Package
 
 # Local
-from package.pygame.internal_types.candle import Candle
-from package.pygame.internal_types.timescale import Timescale
+from source.internal_types.candle import Candle
+from source.internal_types.timescale import Timescale
 
 
 class Data:

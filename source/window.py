@@ -13,12 +13,12 @@ from threading import Thread
 import pygame
 
 # Local
-from package.pygame.internal_types.data import Data
-from package.pygame.widgets.candle_display.candle_display import CandleDisplay
-from package.pygame.widgets.timescale_selector.timescale_selector import TimescaleSelector
-from package.pygame.widgets.spacer import Spacer
-from package.pygame.utilities.colours import *
-from package.pygame.internal_types.candle import Candle
+from source.internal_types.data import Data
+from source.widgets.candle_display.candle_display import CandleDisplay
+from source.widgets.timescale_selector.timescale_selector import TimescaleSelector
+from source.widgets.spacer import Spacer
+from source.internal_types.candle import Candle
+from source.utilities.colours import *
 
 # Consts
 ASPECT_RATIO = 16 / 10

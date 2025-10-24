@@ -11,11 +11,11 @@
 import pygame
 
 # Local
-from package.pygame.widgets.widget import Widget
-from package.pygame.utilities.colours import *
-from package.pygame.widgets.candle_display.elements import *
-from package.pygame.internal_types.data import Data
-from package.pygame.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from source.widgets.widget import Widget
+from source.internal_types.data import Data
+from source.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from source.utilities.colours import *
+from source.widgets.candle_display.elements import *
 
 
 class CandleDisplay(Widget):
