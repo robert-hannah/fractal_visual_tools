@@ -11,8 +11,8 @@ import time
 # Package
 
 # Local
-from source import visualiser
-from source.internal_types.candle import test_candle, Candle
+from real_time_visualiser import visualiser
+from real_time_visualiser.internal_types.candle import test_candle, Candle
 
 
 if __name__ == "__main__":

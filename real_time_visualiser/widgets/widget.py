@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 import pygame
 
 # Local
-from source.utilities.colours import *
+from real_time_visualiser.utilities.colours import *
 
 
 class Widget(ABC):

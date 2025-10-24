@@ -10,8 +10,8 @@
 # Package
 
 # Local
-from source.internal_types.candle import Candle
-from source.internal_types.timescale import Timescale
+from real_time_visualiser.internal_types.candle import Candle
+from real_time_visualiser.internal_types.timescale import Timescale
 
 
 class Data:

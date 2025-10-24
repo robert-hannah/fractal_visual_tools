@@ -12,9 +12,9 @@ from typing import Callable
 import pygame
 
 # Local
-from source.utilities.colours import *
-from source.widgets.widget import Widget
-from source.internal_types.timescale import Timescale
+from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.widgets.widget import Widget
+from real_time_visualiser.internal_types.timescale import Timescale
 
 
 class TimescaleButton(Widget):

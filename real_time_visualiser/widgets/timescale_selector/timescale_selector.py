@@ -11,11 +11,11 @@
 import pygame
 
 # Local
-from source.widgets.widget import Widget
-from source.internal_types.data import Data
-from source.internal_types.timescale import Timescale
-from source.widgets.timescale_selector.timescale_button import TimescaleButton
-from source.utilities.colours import *
+from real_time_visualiser.widgets.widget import Widget
+from real_time_visualiser.internal_types.data import Data
+from real_time_visualiser.internal_types.timescale import Timescale
+from real_time_visualiser.widgets.timescale_selector.timescale_button import TimescaleButton
+from real_time_visualiser.utilities.colours import *
 
 
 

@@ -10,8 +10,8 @@
 # Package
 
 # Local
-from source.window import Window
-from source.internal_types.candle import Candle
+from real_time_visualiser.window import Window
+from real_time_visualiser.internal_types.candle import Candle
 
 global pygame_window
 

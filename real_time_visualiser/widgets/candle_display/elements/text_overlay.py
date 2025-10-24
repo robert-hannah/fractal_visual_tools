@@ -14,10 +14,10 @@ from copy import deepcopy
 import pygame
 
 # Local
-from source.widgets.widget import Widget
-from source.internal_types.data import Data
-from source.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
-from source.utilities.colours import *
+from real_time_visualiser.widgets.widget import Widget
+from real_time_visualiser.internal_types.data import Data
+from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from real_time_visualiser.utilities.colours import *
 
 
 class TextOverlay(Widget):

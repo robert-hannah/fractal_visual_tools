@@ -13,12 +13,12 @@ from threading import Thread
 import pygame
 
 # Local
-from source.internal_types.data import Data
-from source.widgets.candle_display.candle_display import CandleDisplay
-from source.widgets.timescale_selector.timescale_selector import TimescaleSelector
-from source.widgets.spacer import Spacer
-from source.internal_types.candle import Candle
-from source.utilities.colours import *
+from real_time_visualiser.internal_types.data import Data
+from real_time_visualiser.widgets.candle_display.candle_display import CandleDisplay
+from real_time_visualiser.widgets.timescale_selector.timescale_selector import TimescaleSelector
+from real_time_visualiser.widgets.spacer import Spacer
+from real_time_visualiser.internal_types.candle import Candle
+from real_time_visualiser.utilities.colours import *
 
 # Consts
 ASPECT_RATIO = 16 / 10

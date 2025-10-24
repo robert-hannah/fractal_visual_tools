@@ -11,8 +11,8 @@
 import pygame
 
 # Local
-from source.widgets.widget import Widget
-from source.utilities.colours import *
+from real_time_visualiser.widgets.widget import Widget
+from real_time_visualiser.utilities.colours import *
 
 
 class Spacer(Widget):
