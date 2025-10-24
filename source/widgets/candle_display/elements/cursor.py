@@ -14,6 +14,7 @@ import pygame
 from source.widgets.widget import Widget
 from source.internal_types.data import Data
 from source.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from source.utilities.colours import *
 
 
 class Cursor(Widget):

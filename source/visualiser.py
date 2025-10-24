@@ -31,5 +31,4 @@ def update_data(new_candles):
     """ Update data in the pygame window """
     global pygame_window
     if pygame_window:
-        # TODO: This...
         pygame_window.update_queue(new_candles)

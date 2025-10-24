@@ -11,7 +11,7 @@ import time
 # Package
 
 # Local
-import visualiser
+from source import visualiser
 from source.internal_types.candle import test_candle, Candle
 
 
