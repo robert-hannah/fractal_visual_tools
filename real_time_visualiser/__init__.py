@@ -11,4 +11,4 @@
 
 # Local
 
-import visualiser
+from .visualiser import start_visual, stop_visual, update_data
