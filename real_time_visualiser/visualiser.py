@@ -16,10 +16,10 @@ from real_time_visualiser.internal_types.candle import Candle
 global pygame_window
 
 
-def start_visual(test_candles: list[Candle] | None = None):
+def start_visual():
     """ Initialises pygame window and starts rendering loop """
     global pygame_window
-    pygame_window = Window(test_candles)
+    pygame_window = Window()
 
 def stop_visual():
     """ Gracefully terminates pygame window """
@@ -27,8 +27,13 @@ def stop_visual():
     if pygame_window:
         pygame_window.stop()
 
-def update_data(new_candles):
+def update_data(
+        candles: dict[str, list[dict[str, float | int]]],
+        # features: dict[str, dict[str, dict[str, float | int]]],
+        # account_data: dict[str, float | int],
+        # trades : list[dict[str, float | int]]
+):
     """ Update data in the pygame window """
     global pygame_window
     if pygame_window:
-        pygame_window.update_queue(new_candles)
+        pygame_window.update_queue(candles)

@@ -25,15 +25,14 @@ class Data:
         # This is weird here but makes sense in the bigger picture
         return not self._is_none
 
-    def populate_from_fractal(self, candles):
+    def populate_from_fractal(self, candles: dict[str, list[dict[str, float | int]]]):
         self._is_none = False
-        self.candles[Timescale.M1] = candles
-        self.candles[Timescale.M5] = candles
-        self.candles[Timescale.M15] = candles
-        self.candles[Timescale.M30] = candles
-        self.candles[Timescale.H1] = candles
-        self.candles[Timescale.H4] = candles
-        # self.features[self.selected_timescale] = []
+        self.candles[Timescale.M1] = self._build_candles_from_raw_data(candles[Timescale.M1.name])
+        self.candles[Timescale.M5] = self._build_candles_from_raw_data(candles[Timescale.M5.name])
+        self.candles[Timescale.M15] = self._build_candles_from_raw_data(candles[Timescale.M15.name])
+        self.candles[Timescale.M30] = self._build_candles_from_raw_data(candles[Timescale.M30.name])
+        self.candles[Timescale.H1] = self._build_candles_from_raw_data(candles[Timescale.H1.name])
+        self.candles[Timescale.H4] = self._build_candles_from_raw_data(candles[Timescale.H4.name])
 
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]
@@ -46,3 +45,18 @@ class Data:
             min([candle.l for candle in self.candles[self.selected_timescale]]),
             max([candle.h for candle in self.candles[self.selected_timescale]]),
         )
+
+    @staticmethod
+    def _build_candles_from_raw_data(data: list[dict[str, float | int]]) -> list[Candle]:
+        candles = []
+        for d in data:
+            candles.append(Candle(
+                d["timestamp_ms"],
+                d["open"],
+                d["high"],
+                d["low"],
+                d["close"],
+                d["volume"]
+            ))
+
+        return candles

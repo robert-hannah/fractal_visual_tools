@@ -30,15 +30,11 @@ MIN_WIDTH = 800
 
 
 class Window:
-    def __init__(self, test_candles: list[Candle] | None = None):
+    def __init__(self):
         self._running = True
         self._data = Data()
         self._queue = Queue()
         self.thread = Thread(target=self._render_loop, daemon=True)
-
-        if test_candles:
-            self.update_queue(test_candles)
-
         self.thread.start()
 
     def _render_loop(self):
@@ -103,6 +99,6 @@ class Window:
     def stop(self):
         self._running = False
 
-    def update_queue(self, new_data):
-        self._queue.put(new_data)
+    def update_queue(self, candles):
+        self._queue.put(candles)
         # print("Candles updated")
