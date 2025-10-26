@@ -29,9 +29,9 @@ def stop_visual():
 
 def update_data(
         candles: dict[str, list[dict[str, float | int]]],
-        # features: dict[str, dict[str, dict[str, float | int]]],
+        # feature_key: dict[str, dict[str, dict[str, float | int]]],
         # account_data: dict[str, float | int],
-        # trades : list[dict[str, float | int]]
+        # trade_log : list[dict[str, float | int]]
 ):
     """ Update data in the pygame window """
     global pygame_window

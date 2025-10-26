@@ -12,28 +12,33 @@ import time
 
 # Local
 from real_time_visualiser import visualiser
-from real_time_visualiser.internal_types.candle import test_candle, Candle
+from real_time_visualiser.internal_types.timescale import Timescale
+from random import randint
+
+
+def build_test_price_registry(low: int = 60_000, high: int = 100_000) -> dict[str, list[dict[str, float | int]]]:
+    price_registry = {}
+    quart = int((high - low) / 4)
+    for ts in Timescale:
+        test_candles = [
+            {
+                "timestamp_ms": int(randint(0, 1000000000)),
+                "open": float(randint(low + quart, high - quart)),
+                "high": float(randint(high - quart, high)),
+                "low": float(randint(low, low + quart)),
+                "close": float(randint(low + quart, high - quart)),
+                "volume": float(randint(low, high))
+            }
+            for _ in range(32)
+        ]
+        price_registry[ts.name] = test_candles
+
+    return price_registry
 
 
 if __name__ == "__main__":
     visualiser.start_visual()
 
-    pattern_candles = [
-        Candle(100, 70_000, 100_000, 60_000, 90_000, 0)
-        for _ in range(32)
-    ]
-    is_rand = True
-
     while True:
-        if is_rand:
-            test_candles = [test_candle() for _ in range(32)]
-            visualiser.update_data(test_candles)
-            time.sleep(5)
-            is_rand = False
-
-        else:
-            visualiser.update_data(pattern_candles)
-            time.sleep(2)
-            is_rand = True
-
-        # time.sleep(10000)
+        visualiser.update_data(build_test_price_registry())
+        time.sleep(5)

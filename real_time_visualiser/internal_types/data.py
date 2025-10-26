@@ -17,7 +17,7 @@ from real_time_visualiser.internal_types.timescale import Timescale
 class Data:
     def __init__(self):
         self.candles: dict[Timescale, list[Candle]] = {}
-        # self.features: dict[Timescale, list[int]] = {}
+        # self.feature_key: dict[Timescale, list[int]] = {}
         self.selected_timescale: Timescale = Timescale.M1
         self._is_none = True
 
@@ -38,7 +38,7 @@ class Data:
         return self.candles[self.selected_timescale]
 
     # def get_features_for_selected_timescale(self):
-        # return self.features[self.selected_timescale]
+        # return self.feature_key[self.selected_timescale]
 
     def find_price_value_range(self) -> tuple[float, float]:
         return (

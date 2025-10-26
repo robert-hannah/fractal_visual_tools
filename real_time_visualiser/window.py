@@ -14,10 +14,7 @@ import pygame
 
 # Local
 from real_time_visualiser.internal_types.data import Data
-from real_time_visualiser.widgets.candle_display.candle_display import CandleDisplay
-from real_time_visualiser.widgets.timescale_selector.timescale_selector import TimescaleSelector
-from real_time_visualiser.widgets.spacer import Spacer
-from real_time_visualiser.internal_types.candle import Candle
+from real_time_visualiser.widgets import *
 from real_time_visualiser.utilities.colours import *
 
 # Consts
@@ -39,7 +36,7 @@ class Window:
 
     def _render_loop(self):
         pygame.init()
-        pygame.display.set_caption("FRACTAL Live Chart")
+        pygame.display.set_caption("FRACTAL Live Viewer")
         self._screen = pygame.display.set_mode((INITIAL_WIDTH, INITIAL_HEIGHT))
         self._clock = pygame.time.Clock()
 
@@ -62,17 +59,17 @@ class Window:
             # Generate widgets
             widgets = \
                 [
-                    Spacer(current_width, current_height, 0.5, 1, 99, 4),
+                    Header(current_width, current_height, 0.5, 1, 99, 4),
                     CandleDisplay(
                         current_width, current_height, 25, 6, 74.5, 75
                     ),
-                    Spacer(current_width, current_height, 0.5, 6, 24, 25),
+                    AccountOverview(current_width, current_height, 0.5, 6, 24, 20),
                     TimescaleSelector(
-                        current_width, current_height, 0.5, 32, 24, 5,
+                        current_width, current_height, 0.5, 27, 24, 5,
                         self._data
                     ),
-                    Spacer(current_width, current_height, 0.5, 38, 24, 43),
-                    Spacer(current_width, current_height, 0.5, 82, 99, 17),
+                    FeatureKey(current_width, current_height, 0.5, 33, 24, 48),
+                    TradeLog(current_width, current_height, 0.5, 82, 99, 17),
                 ]
 
             # Grab latest data if available
