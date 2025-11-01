@@ -30,9 +30,9 @@ class TradeLog(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
 
-        self.font_s = pygame.font.SysFont("verdana", int(self._width / 140))
-        self.font_m_bold = pygame.font.SysFont("verdana", int(self._width / 80), bold=True)
-        self.font_l = pygame.font.SysFont("verdana", int(self._width / 75))
+        self.font_row = pygame.font.SysFont("verdana", int(self._width / 130))
+        self.font_column_header = pygame.font.SysFont("verdana", int(self._width / 110), bold=True)
+        self.font_title = pygame.font.SysFont("verdana", int(self._width / 80), bold=True)
 
     def draw(
             self,
@@ -52,10 +52,38 @@ class TradeLog(Widget):
 
         x, y = self.get_position()
 
-        top_margin = self._width / 130
+        top_margin = self._width / 90
         left_margin = self._width / 80
 
-        # Title
-        ohlc_surface = self.font_m_bold.render("Trade Log", True, WHITE)
-        surface.blit(ohlc_surface, (x + left_margin, y + top_margin))
+        # # Title
+        # ohlc_surface = self.font_title.render("Trade Log", True, WHITE)
+        # surface.blit(ohlc_surface, (x + left_margin, y + top_margin))
+
+        # Grid
+        headers = ["Time", "Pair", "Amount", "Direction", "Entry Price", "Stop Loss", "Take Profit", "Status", "Result (%)", "Result (£)"]
+        spacer = self._width / len(headers)
+        for i, header in enumerate(headers):
+            # Header
+            ohlc_surface = self.font_column_header.render(header, True, WHITE)
+            surface.blit(ohlc_surface, (x + left_margin + i * spacer, y + top_margin))
+
+            # Rows
+            for j in range(4):
+                ohlc_surface = self.font_row.render("0.00", True, ACCENT)
+                surface.blit(
+                    ohlc_surface,
+                    (
+                        x + left_margin + i * spacer,
+                        y + top_margin + (top_margin * 1.5 * (j + 1))
+                    )
+                )
+
+        # Lines
+        pygame.draw.line(
+            surface,
+            LIGHT_BLUE,
+            (x + left_margin, y + top_margin * 2),
+            (x + self._width - left_margin, y + top_margin * 2),
+            1
+        )
 
