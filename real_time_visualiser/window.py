@@ -43,6 +43,7 @@ class Window:
         while self._running:
             # Clear the previous frame
             self._screen.fill(color=DARK_BG)
+            IndicatorColourController.reset_index()
 
             # Handle resizes
             keys = pygame.key.get_pressed()
@@ -96,6 +97,10 @@ class Window:
     def stop(self):
         self._running = False
 
-    def update_queue(self, candles):
-        self._queue.put(candles)
+    def update_queue(self, candles, features):
+        data_dict = {
+            "candles": candles,
+            "features": features
+        }
+        self._queue.put(data_dict)
         # print("Candles updated")

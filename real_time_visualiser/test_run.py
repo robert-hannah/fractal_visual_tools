@@ -9,6 +9,7 @@
 import time
 
 # Package
+import numpy as np
 
 # Local
 from real_time_visualiser import visualiser
@@ -35,10 +36,25 @@ def build_test_price_registry(low: int = 60_000, high: int = 100_000) -> dict[st
 
     return price_registry
 
+def build_test_feature_registry() -> dict[str, dict[str, dict[str, list[float | int]]]]:
+    feature_registry = {}
+
+    for ts in Timescale:
+        features = {
+            "EMA_200" : { "EMA": [i for i in range(60_000, 100_000, 1_250)] },
+            "EMA_50": { "EMA": [i for i in range(100_000, 60_000, -1_250)] },
+            "SMA_12": { "SMA": [np.sin(i) * 10_000 + 80_000 for i in range(32)] },
+            "SMA_24": { "SMA": [np.sin(i) * 15_000 + 80_000 for i in np.linspace(0, (np.pi / 4) * 32, num=32, endpoint=False)] },
+        }
+        feature_registry[ts.name] = features
+
+    return feature_registry
+
+
 
 if __name__ == "__main__":
     visualiser.start_visual()
 
     while True:
-        visualiser.update_data(build_test_price_registry())
+        visualiser.update_data(build_test_price_registry(), build_test_feature_registry())
         time.sleep(5)

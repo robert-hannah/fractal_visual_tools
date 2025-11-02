@@ -38,7 +38,6 @@ class TextOverlay(Widget):
         # self.indicators = indicators
         self.pair = "BTC/USD"
 
-
     def draw(
             self,
             surface: pygame.Surface,
@@ -76,13 +75,3 @@ class TextOverlay(Widget):
             ohlc_text = f"{self.pair}"
         ohlc_surface = self.font.render(ohlc_text, True, ACCENT)
         surface.blit(ohlc_surface, (x, y))
-
-        # --- Draw indicators key ---
-        # offset_y = y + 30  # a bit below the OHLC row
-        # for name, color in self.indicators.items():
-        #     # Draw colour square
-        #     pygame.draw.rect(surface, color, (x + 5, offset_y, 12, 12))
-        #     # Draw indicator name
-        #     ind_surface = self.font.render(name, True, (255, 255, 255))
-        #     surface.blit(ind_surface, (x + 25, offset_y - 2))
-        #     offset_y += 20

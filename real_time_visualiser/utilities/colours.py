@@ -30,6 +30,30 @@ ACCENT = (160, 164, 181, 1)
 
 # RANDOS
 PINK = (255, 105, 180, 1)
+GOLD = (255, 215, 0, 1)
 CYAN = (0, 255, 255, 1)
 WHITE = (240, 240, 240, 1)
 BLACK = (0, 0, 0, 1)
+
+
+class IndicatorColourController:
+    INDICATOR_INDEX = 0
+    __INDICATOR_COLOURS = [
+        GOLD,
+        PINK,
+        CYAN,
+        PURPLE,
+        GREEN,
+        RED,
+        BLUE,
+        LIGHT_GRAY,
+    ]
+
+    @staticmethod
+    def reset_index():
+        IndicatorColourController.INDICATOR_INDEX = 0
+
+    @staticmethod
+    def get_indicator_colour():
+        IndicatorColourController.INDICATOR_INDEX += 1
+        return IndicatorColourController.__INDICATOR_COLOURS[IndicatorColourController.INDICATOR_INDEX - 1]

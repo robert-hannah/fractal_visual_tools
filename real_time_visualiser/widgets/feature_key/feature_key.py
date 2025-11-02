@@ -57,4 +57,3 @@ class FeatureKey(Widget):
         # Title
         ohlc_surface = self.font_m_bold.render("Feature Key", True, WHITE)
         surface.blit(ohlc_surface, (x + left_margin, y + top_margin))
-

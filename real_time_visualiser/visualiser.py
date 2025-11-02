@@ -11,7 +11,6 @@
 
 # Local
 from real_time_visualiser.window import Window
-from real_time_visualiser.internal_types.candle import Candle
 
 global pygame_window
 
@@ -29,11 +28,11 @@ def stop_visual():
 
 def update_data(
         candles: dict[str, list[dict[str, float | int]]],
-        # feature_key: dict[str, dict[str, dict[str, float | int]]],
+        features: dict[str, dict[str, dict[str, list[float | int]]]],
         # account_data: dict[str, float | int],
         # trade_log : list[dict[str, float | int]]
 ):
     """ Update data in the pygame window """
     global pygame_window
     if pygame_window:
-        pygame_window.update_queue(candles)
+        pygame_window.update_queue(candles, features)

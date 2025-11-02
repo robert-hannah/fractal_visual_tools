@@ -14,6 +14,5 @@
 from .candles import Candles
 from .cursor import Cursor
 from .grid import Grid
-from .indicators import Indicators
 from .price_line import PriceLine
 from .text_overlay import TextOverlay

@@ -16,6 +16,7 @@ from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
 from real_time_visualiser.utilities.colours import *
 from real_time_visualiser.widgets.candle_display.elements import *
+from real_time_visualiser.widgets.candle_display.elements.candle_features import *
 
 
 class CandleDisplay(Widget):
@@ -43,7 +44,11 @@ class CandleDisplay(Widget):
                 current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
                 self.standard_wid_size[2] - 8, self.standard_wid_size[3]
             ),
-            Indicators(
+            EMA(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] - 8, self.standard_wid_size[3]
+            ),
+            SMA(
                 current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
                 self.standard_wid_size[2] - 8, self.standard_wid_size[3]
             ),
