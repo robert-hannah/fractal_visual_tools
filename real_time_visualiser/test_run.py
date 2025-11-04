@@ -7,6 +7,7 @@
 
 # Standard
 import time
+from random import randint
 
 # Package
 import numpy as np
@@ -14,7 +15,6 @@ import numpy as np
 # Local
 from real_time_visualiser import visualiser
 from real_time_visualiser.internal_types.timescale import Timescale
-from random import randint
 
 
 def build_test_price_registry(low: int = 60_000, high: int = 100_000) -> dict[str, list[dict[str, float | int]]]:
@@ -41,9 +41,7 @@ def build_test_feature_registry() -> dict[str, dict[str, dict[str, list[float | 
 
     for ts in Timescale:
         features = {
-            "EMA_200" : { "EMA": [i for i in range(60_000, 100_000, 1_250)] },
             "EMA_50": { "EMA": [i for i in range(100_000, 60_000, -1_250)] },
-            "SMA_12": { "SMA": [np.sin(i) * 10_000 + 80_000 for i in range(32)] },
             "SMA_24": { "SMA": [np.sin(i) * 15_000 + 80_000 for i in np.linspace(0, (np.pi / 4) * 32, num=32, endpoint=False)] },
         }
         feature_registry[ts.name] = features
