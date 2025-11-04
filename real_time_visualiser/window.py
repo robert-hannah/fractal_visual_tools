@@ -69,7 +69,10 @@ class Window:
                         current_width, current_height, 0.5, 27, 24, 5,
                         self._data
                     ),
-                    FeatureKey(current_width, current_height, 0.5, 33, 24, 48),
+                    FeatureKey(
+                        current_width, current_height, 0.5, 33, 24, 48,
+                        self._data
+                    ),
                     TradeLog(current_width, current_height, 0.5, 82, 99, 17),
                 ]
 

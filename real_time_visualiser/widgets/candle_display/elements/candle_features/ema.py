@@ -44,7 +44,7 @@ class EMA(Widget):
         self.update_with_parent(*parent_size, *parent_position)
 
         # Get feature dict
-        emas: dict[str, dict[str, list[float | int]]] = data.get_features_for_selected_timescale(feature_type="EMA")
+        emas: dict[str, dict[str, list[float | int]]] = data.get_feature_for_selected_timescale(feature_type="EMA")
         if not emas:
             return
 

@@ -47,7 +47,13 @@ class Data:
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]
 
-    def get_features_for_selected_timescale(self, feature_type: str) -> dict[str, dict[str, list[float | int]]]:
+    def get_all_feature_names_for_selected_timescale(self) -> list[str]:
+        if self.features:
+            return list(self.features[self.selected_timescale].keys())
+        else:
+            return []
+
+    def get_feature_for_selected_timescale(self, feature_type: str) -> dict[str, dict[str, list[float | int]]]:
         return {
             k: v for k, v in self.features[self.selected_timescale].items()
             if feature_type.lower() in k.lower()

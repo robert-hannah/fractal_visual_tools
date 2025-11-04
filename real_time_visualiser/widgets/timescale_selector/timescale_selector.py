@@ -76,6 +76,3 @@ class TimescaleSelector(Widget):
 
         for b in self.buttons:
             b.draw(surface, self.get_size(), self.get_position())
-
-        # for ts in Timescale:
-            # print(ts)

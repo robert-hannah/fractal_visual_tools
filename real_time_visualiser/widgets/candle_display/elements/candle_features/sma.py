@@ -45,7 +45,7 @@ class SMA(Widget):
         self.update_with_parent(*parent_size, *parent_position)
 
         # Get feature dict
-        smas: dict[str, dict[str, list[float | int]]] = data.get_features_for_selected_timescale(feature_type="SMA")
+        smas: dict[str, dict[str, list[float | int]]] = data.get_feature_for_selected_timescale(feature_type="SMA")
         if not smas:
             return
 

@@ -6,6 +6,7 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+from math import floor
 
 # Package
 import pygame
@@ -14,6 +15,7 @@ import pygame
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.widgets.feature_key.feature_button import FeatureButton
 
 
 class FeatureKey(Widget):
@@ -25,6 +27,7 @@ class FeatureKey(Widget):
             y_start_perc: float,
             width_perc: float,
             height_perc: float,
+            data: Data
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
@@ -33,6 +36,31 @@ class FeatureKey(Widget):
         self.font_s = pygame.font.SysFont("verdana", int(self._width / 30))
         self.font_m_bold = pygame.font.SysFont("verdana", int(self._width / 20), bold=True)
         self.font_l = pygame.font.SysFont("verdana", int(self._width / 10))
+
+        current_width, current_height = self.get_size()
+        button_w = 46
+        self.buttons = [
+            FeatureButton(
+                parent_width=current_width,
+                parent_height=current_height,
+                x_start_perc=(2.5 + (i % 2) * button_w + (i % 2) * 2.25),
+                y_start_perc=10 + 8 * floor(i / 2),
+                width_perc=button_w,
+                height_perc=7,
+                name=name,
+                callback=self.button_clicked,
+                bg_colour=DARK_GRAY
+            ) for i, name in enumerate(data.get_all_feature_names_for_selected_timescale())
+        ]
+
+    def on_click(self, event: pygame.event.Event):
+        for b in self.buttons:
+            b.on_click(event)
+
+    @staticmethod
+    def button_clicked(name: str):
+        # Reference to the top-level data object
+        print(f"Feature Key: {name} clicked")
 
     def draw(
             self,
@@ -57,3 +85,6 @@ class FeatureKey(Widget):
         # Title
         ohlc_surface = self.font_m_bold.render("Feature Key", True, WHITE)
         surface.blit(ohlc_surface, (x + left_margin, y + top_margin))
+
+        for b in self.buttons:
+            b.draw(surface, self.get_size(), self.get_position())
