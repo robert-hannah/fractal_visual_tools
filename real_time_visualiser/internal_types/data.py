@@ -49,7 +49,9 @@ class Data:
 
     def get_all_feature_names_for_selected_timescale(self) -> list[str]:
         if self.features:
-            return list(self.features[self.selected_timescale].keys())
+            names = list(self.features[self.selected_timescale].keys())
+            names.sort()
+            return names
         else:
             return []
 
