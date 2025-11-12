@@ -42,7 +42,7 @@ def build_test_feature_registry() -> dict[str, dict[str, dict[str, list[float | 
     for ts in Timescale:
         features = {
             "EMA_50": { "EMA": [i for i in range(100_000, 60_000, -1_250)] },
-            "SMA_24": { "SMA": [np.sin(i) * 15_000 + 80_000 for i in np.linspace(0, (np.pi / 4) * 32, num=32, endpoint=False)] },
+            "SMA_24": { "SMA": [np.sin(i) * 22_000 + 80_000 for i in np.linspace(0, (np.pi / 4) * 32, num=32, endpoint=False)] },
         }
         feature_registry[ts.name] = features
 

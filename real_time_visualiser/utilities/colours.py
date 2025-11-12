@@ -64,10 +64,6 @@ class IndicatorColourController:
     def get_indicator_colour_dict(indicators: list[str]):
         previous_indicators = list(IndicatorColourController.__INDICATOR_COLOUR_DICT.keys())
         new_assignment_required = False
-        # for indicator in indicators:
-        #     if indicator not in previous_indicators:
-        #         new_assignment_required = True
-        #         break
 
         if len(indicators) != len(previous_indicators) or previous_indicators != indicators:
             new_assignment_required = True

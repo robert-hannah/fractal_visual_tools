@@ -63,9 +63,10 @@ class SMA(Widget):
                 sma_series = list(*sma_values.values())
                 sma_series.reverse()  # Make sure we draw the latest candle last (far right)
                 for j, val in enumerate(sma_series):
-                    pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
-                    pixel_x = x_start + j * spacer * 6
-                    points.append((pixel_x, pixel_y))
+                    if price_to_pixel_calc.price_within_bounds(val):
+                        pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
+                        pixel_x = x_start + j * spacer * 6
+                        points.append((pixel_x, pixel_y))
 
                 # Draw connected SMA line
                 if len(points) >= 2:
