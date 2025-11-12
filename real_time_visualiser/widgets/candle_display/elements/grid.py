@@ -97,7 +97,9 @@ class Grid(Widget):
                 # Print both items above each other
                 for k, line in enumerate(formatted_time):
                     label_surface = self.font.render(line, True, WHITE)
-                    label_rect = label_surface.get_rect(midtop=(x, self._y + self._height + 5 + k * 16))
+                    label_rect = label_surface.get_rect(
+                        midtop=(x, self._y + self._height + self._height * 0.01 + k * self._width * 0.01)
+                    )
                     surface.blit(label_surface, label_rect)
 
         # Borders
