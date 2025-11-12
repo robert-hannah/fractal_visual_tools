@@ -14,7 +14,6 @@ import pygame
 # Local
 from real_time_visualiser.utilities.colours import *
 from real_time_visualiser.widgets.widget import Widget
-from real_time_visualiser.internal_types.timescale import Timescale
 
 
 class FeatureButton(Widget):
@@ -28,19 +27,21 @@ class FeatureButton(Widget):
             height_perc: float,
             name: str,
             callback: Callable,
-            bg_colour: tuple[int, int, int] = DARK_GRAY
+            bg_colour: tuple[int, int, int] = DARK_GRAY,
+            indicator_colour: tuple[int, int, int] = DARK_GRAY,
+            is_active: bool = False
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=bg_colour,
             border_radius=5
         )
-        self.active = False
         self.name = name
         self.callback = callback
         self.font = pygame.font.SysFont("verdana", int(self._width / 10))
+        self.indicator_colour = indicator_colour
+        self.is_active = is_active
 
     def on_click(self, event: pygame.event.Event):
-         # TODO
         if self.get_rect().collidepoint(event.pos):
             self.callback(self.name)
 
@@ -72,7 +73,7 @@ class FeatureButton(Widget):
         )
         pygame.draw.rect(
             surface,
-            IndicatorColourController.get_indicator_colour(self.name),
+            self.indicator_colour if self.is_active else MED_GRAY,
             square_rect,
             border_radius=int(self._width * 0.02)
         )

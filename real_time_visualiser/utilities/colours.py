@@ -49,7 +49,7 @@ class IndicatorColourController:
         LIGHT_GRAY,
     ]
 
-    __INDICATOR_COLOUR_DICT = {}
+    __INDICATOR_COLOUR_DICT: dict[str, tuple[int, int, int, int]] = {}
 
     @staticmethod
     def __reset_index():

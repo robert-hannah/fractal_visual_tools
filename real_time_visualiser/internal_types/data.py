@@ -20,12 +20,17 @@ class Data:
     def __init__(self):
         self.candles: dict[Timescale, list[Candle]] = {}
         self.features: dict[Timescale, dict[str, dict[str, list[float | int]]]] = {}
+        self._active_features: list[str] = []
         self.selected_timescale: Timescale = Timescale.M1
         self._is_none = True
 
     def is_not_none(self):
         # This is weird here but makes sense in the bigger picture
         return not self._is_none
+
+    def set_selected_timescale(self, timescale: Timescale):
+        self.selected_timescale = timescale
+        self._active_features = []
 
     def populate_from_fractal(self, data_dict: dict[str, Any]):
         candle_data = data_dict["candles"]
@@ -48,7 +53,7 @@ class Data:
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]
 
-    def get_all_feature_names_and_colours_for_selected_timescale(self) -> dict[str, tuple]:
+    def get_all_feature_names_and_colours_for_selected_timescale(self) -> dict[str, tuple[int, int, int]]:
         if self.features:
             names = list(self.features[self.selected_timescale].keys())
             names.sort()
@@ -67,6 +72,15 @@ class Data:
             min([candle.l for candle in self.candles[self.selected_timescale]]),
             max([candle.h for candle in self.candles[self.selected_timescale]]),
         )
+
+    def check_if_active_feature(self, feature_name: str) -> bool:
+        return feature_name in self._active_features
+
+    def toggle_feature(self, feature_name: str):
+        if feature_name in self._active_features:
+            self._active_features.remove(feature_name)
+        else:
+            self._active_features.append(feature_name)
 
     @staticmethod
     def _build_candles_from_raw_data(data: list[dict[str, float | int]]) -> list[Candle]:

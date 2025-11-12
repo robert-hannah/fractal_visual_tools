@@ -56,7 +56,7 @@ class TimescaleSelector(Widget):
 
     def button_clicked(self, timescale: Timescale):
         # Reference to the top-level data object
-        self.data.selected_timescale = timescale
+        self.data.set_selected_timescale(timescale)
 
     def draw(
             self,

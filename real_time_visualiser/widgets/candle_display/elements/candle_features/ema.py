@@ -55,6 +55,8 @@ class EMA(Widget):
         # Draw each EMA series
         if emas:
             for i, (ema_name, ema_values) in enumerate(emas.items()):
+                if not data.check_if_active_feature(ema_name):
+                    continue
                 colour = IndicatorColourController.get_indicator_colour(ema_name)
                 points = []
 
@@ -62,10 +64,10 @@ class EMA(Widget):
                 ema_series = list(*ema_values.values())
                 ema_series.reverse()  # Make sure we draw the latest candle last (far right)
                 for j, val in enumerate(ema_series):
-                    if price_to_pixel_calc.price_within_bounds(val):
-                        pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
-                        pixel_x = x_start + j * spacer * 6
-                        points.append((pixel_x, pixel_y))
+                    # if price_to_pixel_calc.price_within_bounds(val):  # Not doing this for now as for some reason it didn't work and I don't wanna mess with the true form of the indicator
+                    pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
+                    pixel_x = x_start + j * spacer * 6
+                    points.append((pixel_x, pixel_y))
 
                 # Draw connected EMA line
                 if len(points) >= 2:

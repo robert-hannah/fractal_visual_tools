@@ -56,6 +56,8 @@ class SMA(Widget):
         # Draw each SMA series
         if smas:
             for i, (sma_name, sma_values) in enumerate(smas.items()):
+                if not data.check_if_active_feature(sma_name):
+                    continue
                 color = IndicatorColourController.get_indicator_colour(sma_name)
                 points = []
 
@@ -63,10 +65,10 @@ class SMA(Widget):
                 sma_series = list(*sma_values.values())
                 sma_series.reverse()  # Make sure we draw the latest candle last (far right)
                 for j, val in enumerate(sma_series):
-                    if price_to_pixel_calc.price_within_bounds(val):
-                        pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
-                        pixel_x = x_start + j * spacer * 6
-                        points.append((pixel_x, pixel_y))
+                    # if price_to_pixel_calc.price_within_bounds(val):  # Not doing this for now as for some reason it didn't work and I don't wanna mess with the true form of the indicator
+                    pixel_y = price_to_pixel_calc.find_pixel_from_price(val)
+                    pixel_x = x_start + j * spacer * 6
+                    points.append((pixel_x, pixel_y))
 
                 # Draw connected SMA line
                 if len(points) >= 2:
