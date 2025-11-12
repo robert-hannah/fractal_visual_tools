@@ -43,7 +43,6 @@ class Window:
         while self._running:
             # Clear the previous frame
             self._screen.fill(color=DARK_BG)
-            IndicatorColourController.reset_index()
 
             # Handle resizes
             keys = pygame.key.get_pressed()
@@ -61,9 +60,6 @@ class Window:
             widgets = \
                 [
                     Header(current_width, current_height, 0.5, 1, 99, 4),
-                    CandleDisplay(
-                        current_width, current_height, 25, 6, 74.5, 75
-                    ),
                     AccountOverview(current_width, current_height, 0.5, 6, 24, 20),
                     TimescaleSelector(
                         current_width, current_height, 0.5, 27, 24, 5,
@@ -72,6 +68,9 @@ class Window:
                     FeatureKey(
                         current_width, current_height, 0.5, 33, 24, 48,
                         self._data
+                    ),
+                    CandleDisplay(
+                        current_width, current_height, 25, 6, 74.5, 75
                     ),
                     TradeLog(current_width, current_height, 0.5, 82, 99, 17),
                 ]

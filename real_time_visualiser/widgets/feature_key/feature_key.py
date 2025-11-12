@@ -50,7 +50,7 @@ class FeatureKey(Widget):
                 name=name,
                 callback=self.button_clicked,
                 bg_colour=DARK_GRAY
-            ) for i, name in enumerate(data.get_all_feature_names_for_selected_timescale())
+            ) for i, (name, colour) in enumerate(data.get_all_feature_names_and_colours_for_selected_timescale().items())
         ]
 
     def on_click(self, event: pygame.event.Event):

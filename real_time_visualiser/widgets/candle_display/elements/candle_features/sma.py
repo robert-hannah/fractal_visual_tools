@@ -56,7 +56,7 @@ class SMA(Widget):
         # Draw each SMA series
         if smas:
             for i, (sma_name, sma_values) in enumerate(smas.items()):
-                color = IndicatorColourController.get_indicator_colour()
+                color = IndicatorColourController.get_indicator_colour(sma_name)
                 points = []
 
                 # Reverse if necessary (to draw left→right)

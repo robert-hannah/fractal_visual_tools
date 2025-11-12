@@ -55,7 +55,7 @@ class EMA(Widget):
         # Draw each EMA series
         if emas:
             for i, (ema_name, ema_values) in enumerate(emas.items()):
-                colour = IndicatorColourController.get_indicator_colour()
+                colour = IndicatorColourController.get_indicator_colour(ema_name)
                 points = []
 
                 # Reverse if necessary (to draw left→right)

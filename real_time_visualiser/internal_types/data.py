@@ -13,6 +13,7 @@ from typing import Any
 # Local
 from real_time_visualiser.internal_types.candle import Candle
 from real_time_visualiser.internal_types.timescale import Timescale
+from real_time_visualiser.utilities import IndicatorColourController
 
 
 class Data:
@@ -47,13 +48,13 @@ class Data:
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]
 
-    def get_all_feature_names_for_selected_timescale(self) -> list[str]:
+    def get_all_feature_names_and_colours_for_selected_timescale(self) -> dict[str, tuple]:
         if self.features:
             names = list(self.features[self.selected_timescale].keys())
             names.sort()
-            return names
+            return IndicatorColourController.get_indicator_colour_dict(names)
         else:
-            return []
+            return {}
 
     def get_feature_for_selected_timescale(self, feature_type: str) -> dict[str, dict[str, list[float | int]]]:
         return {

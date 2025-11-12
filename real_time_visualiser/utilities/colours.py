@@ -38,7 +38,7 @@ BLACK = (0, 0, 0, 1)
 
 class IndicatorColourController:
     INDICATOR_INDEX = 0
-    __INDICATOR_COLOURS = [
+    __COLOURS = [
         GOLD,
         PINK,
         CYAN,
@@ -49,11 +49,37 @@ class IndicatorColourController:
         LIGHT_GRAY,
     ]
 
+    __INDICATOR_COLOUR_DICT = {}
+
     @staticmethod
-    def reset_index():
+    def __reset_index():
         IndicatorColourController.INDICATOR_INDEX = 0
 
     @staticmethod
-    def get_indicator_colour():
+    def __get_indicator_colour():
         IndicatorColourController.INDICATOR_INDEX += 1
-        return IndicatorColourController.__INDICATOR_COLOURS[IndicatorColourController.INDICATOR_INDEX - 1]
+        return IndicatorColourController.__COLOURS[IndicatorColourController.INDICATOR_INDEX - 1]
+
+    @staticmethod
+    def get_indicator_colour_dict(indicators: list[str]):
+        previous_indicators = list(IndicatorColourController.__INDICATOR_COLOUR_DICT.keys())
+        new_assignment_required = False
+        # for indicator in indicators:
+        #     if indicator not in previous_indicators:
+        #         new_assignment_required = True
+        #         break
+
+        if len(indicators) != len(previous_indicators) or previous_indicators != indicators:
+            new_assignment_required = True
+
+        if new_assignment_required:
+            IndicatorColourController.__reset_index()
+            IndicatorColourController.__INDICATOR_COLOUR_DICT = {}
+            for indicator in indicators:
+                IndicatorColourController.__INDICATOR_COLOUR_DICT[indicator] = IndicatorColourController.__get_indicator_colour()
+
+        return IndicatorColourController.__INDICATOR_COLOUR_DICT
+
+    @staticmethod
+    def get_indicator_colour(indicator: str):
+        return IndicatorColourController.__INDICATOR_COLOUR_DICT.get(indicator, (255, 255, 255, 1))
