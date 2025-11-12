@@ -63,7 +63,7 @@ class TimescaleSelector(Widget):
             surface: pygame.Surface,
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
-            data: Data = None
+            **kwargs
     ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)

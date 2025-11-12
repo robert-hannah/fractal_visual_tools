@@ -71,7 +71,8 @@ class CandleDisplay(Widget):
             surface: pygame.Surface,
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
-            data: Data = None
+            data: Data = None,
+            candle_zoom_factor = 1
     ):
         # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
@@ -88,7 +89,8 @@ class CandleDisplay(Widget):
                 pixel_min=self._y + self._height * self.standard_wid_size[1] / 100,
                 pixel_max=self._y + self._height * (self.standard_wid_size[1] + self.standard_wid_size[3]) / 100,
                 price_min=data.find_price_value_range()[0],
-                price_max=data.find_price_value_range()[1]
+                price_max=data.find_price_value_range()[1],
+                zoom_factor=candle_zoom_factor
             )
 
             # Draw children

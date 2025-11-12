@@ -33,6 +33,7 @@ class Window:
         self._queue = Queue()
         self.thread = Thread(target=self._render_loop, daemon=True)
         self.thread.start()
+        self.candle_zoom_factor = 1.0
 
     def _render_loop(self):
         pygame.init()
@@ -55,6 +56,10 @@ class Window:
                 current_width = max(MIN_WIDTH, current_width - RESIZE_STEP)
                 current_height = int(current_width / ASPECT_RATIO)
                 self._screen = pygame.display.set_mode((current_width, current_height))
+            elif keys[pygame.K_LEFT]:
+                self.candle_zoom_factor = self.candle_zoom_factor - 0.5 if self.candle_zoom_factor > 1 else 1
+            elif keys[pygame.K_RIGHT]:
+                self.candle_zoom_factor += 0.5
 
             # Generate widgets
             widgets = \
@@ -81,7 +86,12 @@ class Window:
 
             # Draw widgets with data
             for widget in widgets:
-                widget.draw(self._screen, (current_width, current_height), data=self._data)
+                widget.draw(
+                    self._screen,
+                    (current_width, current_height),
+                    data=self._data,
+                    candle_zoom_factor=self.candle_zoom_factor
+                )
 
             # Handle events - done down here so widgets can draw and update first
             for event in pygame.event.get():

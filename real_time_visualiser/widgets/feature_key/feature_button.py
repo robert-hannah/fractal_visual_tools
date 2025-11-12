@@ -60,6 +60,23 @@ class FeatureButton(Widget):
             border_radius=self.border_radius
         )
 
+        # --- Draw red square on the right ---
+        widget_rect = self.get_rect()
+        square_size = int(self._height * 0.6)
+        square_padding = int(self._width * 0.075)  # pixels from right edge
+        square_rect = pygame.Rect(
+            widget_rect.right - square_padding - square_size,
+            widget_rect.centery - square_size // 2,
+            square_size,
+            square_size
+        )
+        pygame.draw.rect(
+            surface,
+            IndicatorColourController.get_indicator_colour(self.name),
+            square_rect,
+            border_radius=int(self._width * 0.02)
+        )
+
         # Render the label surface
         label_surface = self.font.render(self.name, True, ACCENT)
 
