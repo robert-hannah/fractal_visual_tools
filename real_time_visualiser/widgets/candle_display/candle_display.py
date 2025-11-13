@@ -121,13 +121,15 @@ class CandleDisplay(Widget):
             if "MACD" in feature_name:
                 features.append(
                     MACD(
-                        self._width, self._height, *(3, 78 + (i * -16), 90, 15)
+                        self._width, self._height, *(3, 78 + (i * -16), 90, 15),
+                        feature_index=i
                     )
                 )
             elif "RSI" in feature_name:
                 features.append(
                     RSI(
-                        self._width, self._height, *(3, 78 + (i * -16), 90, 15)
+                        self._width, self._height, *(3, 78 + (i * -16), 90, 15),
+                        feature_index=i
                     )
                 )
 

@@ -93,6 +93,11 @@ class Data:
         features.sort()
         return features[:2]
 
+    def fetch_independent_feature_by_index(self, index: int, feature_type: str) -> dict[str, list[float | int]]:
+        key = self.get_active_independent_features()[index]
+        specific_features = self.get_feature_for_selected_timescale(feature_type=feature_type)
+        return specific_features[key]
+
     @staticmethod
     def _build_candles_from_raw_data(data: list[dict[str, float | int]]) -> list[Candle]:
         candles = []

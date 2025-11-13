@@ -27,11 +27,14 @@ class IndependentFeatureBase(Widget, ABC):
             y_start_perc: float,
             width_perc: float,
             height_perc: float,
+            # This is an important index, it will tell specific indicator what independent indictor to fetch.
+            # This works as indicators are stored alphabetically. Data class will return either MACD or RSI. Just works
+            feature_index: int
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=GREEN
         )
-        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
+        self.feature_index = feature_index
 
     def draw_independent_feature_base(
             self,
@@ -48,7 +51,7 @@ class IndependentFeatureBase(Widget, ABC):
         rect = self.get_rect()
 
         # region Grid
-        rows = 3
+        rows = 4
         cols = 9
         thin = 1
         thick = 2
@@ -73,32 +76,4 @@ class IndependentFeatureBase(Widget, ABC):
         pygame.draw.line(surface, LIGHT_BLUE, (rect.left, rect.bottom), (rect.right, rect.bottom), thick)  # bottom
         pygame.draw.line(surface, LIGHT_BLUE, (rect.right, rect.top), (rect.right, rect.bottom), thick)  # right
 
-        # endregion
-
-        # region Cursor
-        # Get mouse position
-        mouse_x, mouse_y = pygame.mouse.get_pos()
-
-        # Check if mouse is inside widget boundaries
-        if (self._x <= mouse_x <= self._x + self._width and
-            self._y <= mouse_y <= self._y + self._height):
-
-            # Draw vertical line
-            pygame.draw.line(
-                surface, ACCENT,(mouse_x, self._y), (mouse_x, self._y + self._height), 1
-            )
-
-            # Draw horizontal line
-            pygame.draw.line(
-                surface, ACCENT,(self._x, mouse_y), (self._x + self._width * 1.015, mouse_y),1
-            )
-
-            # Draw value label
-            label_text = f"1.23"
-            label_surface = self.font.render(label_text, True, MED_BLUE)
-
-            # Place a small filled background behind text (optional, for contrast)
-            label_rect = label_surface.get_rect(midleft=(self._x + self._width * 1.015, mouse_y))
-            pygame.draw.rect(surface, ACCENT, label_rect.inflate(self._width / 70, self._height / 20), border_radius=4)
-            surface.blit(label_surface, label_rect),
         # endregion
