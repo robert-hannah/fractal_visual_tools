@@ -9,6 +9,7 @@
 from queue import Queue
 from threading import Thread
 from pathlib import Path
+import os
 
 # Package
 import pygame
@@ -17,7 +18,6 @@ import pygame
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets import *
 from real_time_visualiser.utilities.colours import *
-from real_time_visualiser.widgets.spacer import Spacer
 
 # Consts
 ASPECT_RATIO = 16 / 10
@@ -38,6 +38,7 @@ class Window:
         self.candle_zoom_factor = 1.0
 
     def _render_loop(self):
+        os.environ['SDL_VIDEO_WINDOW_POS'] = f"{3300},0"
         pygame.init()
         pygame.display.set_caption("FRACTAL Live Viewer")
         icon = pygame.image.load(Path(__file__).resolve().parent / "FRACTAL_logo.jpeg")
@@ -79,9 +80,9 @@ class Window:
                         self._data
                     ),
                     CandleDisplay(
-                        current_width, current_height, 25, 6, 74.5, 50.5
+                        current_width, current_height, 25, 6, 74.5, 75,
+                        self._data
                     ),
-                    IndependentFeatures(current_width, current_height, 25, 57, 74.5, 24),
                     TradeLog(current_width, current_height, 0.5, 82, 99, 17)
                 ]
 

@@ -14,6 +14,5 @@ from .account_overview.account_overview import AccountOverview
 from .candle_display.candle_display import CandleDisplay
 from .feature_key.feature_key import FeatureKey
 from .header.header import Header
-from .independent_features.independent_features import IndependentFeatures
 from .timescale_selector.timescale_selector import TimescaleSelector
 from .trade_log.trade_log import TradeLog

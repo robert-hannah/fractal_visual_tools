@@ -12,3 +12,5 @@
 # Local
 from .ema import EMA
 from .sma import SMA
+from .rsi import RSI
+from .macd import MACD

@@ -43,6 +43,12 @@ def build_test_feature_registry() -> dict[str, dict[str, dict[str, list[float | 
         features = {
             "EMA_50": { "EMA": [i for i in range(100_000, 60_000, -1_250)] },
             "SMA_24": { "SMA": [np.sin(i) * 22_000 + 80_000 for i in np.linspace(0, (np.pi / 4) * 32, num=32, endpoint=False)] },
+            "RSI_24": { "RSI": [50 for _ in range(32)] },
+            "MACD_24_12_24" : {
+                "MACD": [100 for _ in range(32)],
+                "SIGNAL": [70 for _ in range(32)],
+                "HISTOGRAM": [50 for _ in range(32)]
+            }
         }
         feature_registry[ts.name] = features
 

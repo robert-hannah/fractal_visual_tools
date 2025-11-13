@@ -82,6 +82,17 @@ class Data:
         else:
             self._active_features.append(feature_name)
 
+    def get_active_independent_features(self):
+        """
+        Gets all active independent features, sorts and truncates list to 2 elements.
+        """
+        features = [
+            feature_name for feature_name in self._active_features
+            if "MACD" in feature_name or "RSI" in feature_name
+        ]
+        features.sort()
+        return features[:2]
+
     @staticmethod
     def _build_candles_from_raw_data(data: list[dict[str, float | int]]) -> list[Candle]:
         candles = []

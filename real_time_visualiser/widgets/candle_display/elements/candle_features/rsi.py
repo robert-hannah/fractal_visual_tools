@@ -12,13 +12,13 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 # Local
-from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
+from real_time_visualiser.widgets.candle_display.elements.candle_features.independent_feature_base import IndependentFeatureBase
 from real_time_visualiser.utilities import *
 
 
-class RSI(Widget):
+class RSI(IndependentFeatureBase):
     def __init__(
             self,
             parent_width: int,
@@ -41,6 +41,7 @@ class RSI(Widget):
             price_to_pixel_calc: PriceToPixelCalc = None
     ):
         # Update geometry
+        self.draw_independent_feature_base(surface, parent_size, parent_position, data, price_to_pixel_calc)
         self.update_with_parent(*parent_size, *parent_position)
 
         # # Get feature dict

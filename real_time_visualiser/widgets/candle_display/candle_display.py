@@ -28,15 +28,27 @@ class CandleDisplay(Widget):
             y_start_perc: float,
             width_perc: float,
             height_perc: float,
+            data: Data
     ):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
 
+        independent_features = self.create_independent_feature_widgets(data)
+        match len(independent_features):
+            case 0:
+                self.standard_wid_size = (3, 4, 90, 90)
+            case 1:
+                self.standard_wid_size = (3, 4, 90, 73)
+            case _:  # 2 or more - capped to 2
+                self.standard_wid_size = (3, 4, 90, 57)
+
         current_width, current_height = self.get_size()
-        self.standard_wid_size = (3, 4, 90, 90)
 
         self.children: list[Widget] = [
+            XAxisLabels(
+                current_width, current_height, *(3, 4, 90, 90)
+            ),
             Grid(
                 current_width, current_height, *self.standard_wid_size
             ),
@@ -63,7 +75,8 @@ class CandleDisplay(Widget):
             TextOverlay(
                 current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1] - 2,
                 self.standard_wid_size[2] - 8, self.standard_wid_size[3]
-            )
+            ),
+            *independent_features
         ]
 
     def draw(
@@ -99,3 +112,23 @@ class CandleDisplay(Widget):
                     surface, parent_size=self.get_size(), parent_position=self.get_position(), data=data,
                     price_to_pixel_calc=calc
                 )
+
+
+    def create_independent_feature_widgets(self, data: Data) -> list[Widget]:
+        active_independent_features = data.get_active_independent_features()
+        features = []
+        for i, feature_name in enumerate(active_independent_features):
+            if "MACD" in feature_name:
+                features.append(
+                    MACD(
+                        self._width, self._height, *(3, 78 + (i * -16), 90, 15)
+                    )
+                )
+            elif "RSI" in feature_name:
+                features.append(
+                    RSI(
+                        self._width, self._height, *(3, 78 + (i * -16), 90, 15)
+                    )
+                )
+
+        return features

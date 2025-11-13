@@ -66,5 +66,5 @@ class Cursor(Widget):
 
             # Place a small filled background behind text (optional, for contrast)
             label_rect = label_surface.get_rect(midleft=(self._x + self._width, mouse_y))
-            pygame.draw.rect(surface, ACCENT, label_rect.inflate(self._height / 80, self._width / 80), border_radius=4)
+            pygame.draw.rect(surface, ACCENT, label_rect.inflate(self._width / 100, self._height / 80), border_radius=4)
             surface.blit(label_surface, label_rect),
