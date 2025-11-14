@@ -61,9 +61,9 @@ class Window:
                 current_width = max(MIN_WIDTH, current_width - RESIZE_STEP)
                 current_height = int(current_width / ASPECT_RATIO)
                 self._screen = pygame.display.set_mode((current_width, current_height))
-            elif keys[pygame.K_LEFT]:
-                self.candle_zoom_factor = self.candle_zoom_factor - 0.5 if self.candle_zoom_factor > 1 else 1
             elif keys[pygame.K_RIGHT]:
+                self.candle_zoom_factor = self.candle_zoom_factor - 0.5 if self.candle_zoom_factor > 1 else 1
+            elif keys[pygame.K_LEFT]:
                 self.candle_zoom_factor += 0.5
 
             # Generate widgets

@@ -13,7 +13,7 @@ import pygame
 # Local
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
-from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.utilities import *
 
 
 class Header(Widget):
@@ -30,9 +30,9 @@ class Header(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
 
-        self.font_s_bold = pygame.font.SysFont("verdana", int(self._width / 30), bold=True)
-        self.font_m_bold = pygame.font.SysFont("verdana", int(self._width / 20), bold=True)
-        self.font_l_bold = pygame.font.SysFont("verdana", int(self._width / 90), bold=True)
+        self.font_s_bold = get_font(self._width / 30, bold=True)
+        self.font_m_bold = get_font(self._width / 20, bold=True)
+        self.font_l_bold = get_font(self._width / 90, bold=True)
 
     def draw(
             self,

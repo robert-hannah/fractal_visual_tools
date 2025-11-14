@@ -17,7 +17,7 @@ import pygame
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
-from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.utilities import *
 
 
 class TextOverlay(Widget):
@@ -34,7 +34,7 @@ class TextOverlay(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc
         )
 
-        self.font = pygame.font.SysFont("verdana", int(self._width / 55))
+        self.font = get_font(self._width / 55)
         # self.indicators = indicators
         self.pair = "BTC/USD"
 

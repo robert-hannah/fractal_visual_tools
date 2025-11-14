@@ -13,7 +13,7 @@ import pygame
 # Local
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
-from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.utilities import *
 
 
 class TradeLog(Widget):
@@ -30,9 +30,9 @@ class TradeLog(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
 
-        self.font_row = pygame.font.SysFont("verdana", int(self._width / 130))
-        self.font_column_header = pygame.font.SysFont("verdana", int(self._width / 110), bold=True)
-        self.font_title = pygame.font.SysFont("verdana", int(self._width / 80), bold=True)
+        self.font_row = get_font(self._width / 130)
+        self.font_column_header = get_font(self._width / 110, bold=True)
+        self.font_title = get_font(self._width / 80, bold=True)
 
     def draw(
             self,

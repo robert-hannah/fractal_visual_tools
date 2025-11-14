@@ -12,3 +12,4 @@
 # Local
 from .colours import *
 from .draw_aa_line import *
+from .font import get_font

@@ -34,7 +34,7 @@ class MACD(IndependentFeatureBase):
         )
 
         # Appearance
-        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
+        self.font = get_font(self._width / 90)
         self.hist_positive_colour = GREEN
         self.hist_negative_colour = RED
         self.macd_line_colour = GOLD

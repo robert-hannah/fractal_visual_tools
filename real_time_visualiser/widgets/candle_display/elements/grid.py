@@ -14,7 +14,7 @@ import pygame
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
-from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.utilities import *
 
 
 class Grid(Widget):
@@ -34,7 +34,7 @@ class Grid(Widget):
         self.cols = 9
         self.line_colour = MED_BLUE
         self.line_width = 1
-        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
+        self.font = get_font(self._width / 90)
 
     def draw(
             self,

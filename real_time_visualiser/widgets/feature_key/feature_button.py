@@ -12,8 +12,8 @@ from typing import Callable
 import pygame
 
 # Local
-from real_time_visualiser.utilities.colours import *
 from real_time_visualiser.widgets.widget import Widget
+from real_time_visualiser.utilities import *
 
 
 class FeatureButton(Widget):
@@ -37,7 +37,7 @@ class FeatureButton(Widget):
         )
         self.name = name
         self.callback = callback
-        self.font = pygame.font.SysFont("verdana", int(self._width / 10))
+        self.font = get_font(self._width / 10)
         self.indicator_colour = indicator_colour
         self.is_active = is_active
 

@@ -14,7 +14,7 @@ import pygame
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.data import Data
 from real_time_visualiser.widgets.candle_display.price_to_pixel_calc import PriceToPixelCalc
-from real_time_visualiser.utilities.colours import *
+from real_time_visualiser.utilities import *
 
 
 class Cursor(Widget):
@@ -30,7 +30,7 @@ class Cursor(Widget):
         super().__init__(
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc
         )
-        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
+        self.font = get_font(self._width / 90)
 
     def draw(
             self,

@@ -34,7 +34,7 @@ class RSI(IndependentFeatureBase):
         )
 
         # Style
-        self.font = pygame.font.SysFont("verdana", int(self._width / 90))
+        self.font = get_font(self._width / 90)
         self.line_thickness = 2
         self.band_colour = LIGHT_GRAY
         self.overbought_colour = BLUE

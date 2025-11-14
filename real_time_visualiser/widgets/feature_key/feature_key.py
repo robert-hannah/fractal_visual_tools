@@ -13,9 +13,9 @@ import pygame
 
 # Local
 from real_time_visualiser.widgets.widget import Widget
-from real_time_visualiser.internal_types.data import Data
-from real_time_visualiser.utilities.colours import *
 from real_time_visualiser.widgets.feature_key.feature_button import FeatureButton
+from real_time_visualiser.internal_types.data import Data
+from real_time_visualiser.utilities import *
 
 
 class FeatureKey(Widget):
@@ -33,9 +33,9 @@ class FeatureKey(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
         self.data = data
-        self.font_s = pygame.font.SysFont("verdana", int(self._width / 30))
-        self.font_m_bold = pygame.font.SysFont("verdana", int(self._width / 20), bold=True)
-        self.font_l = pygame.font.SysFont("verdana", int(self._width / 10))
+        self.font_s = get_font(self._width / 30)
+        self.font_m_bold = get_font(self._width / 20, bold=True)
+        self.font_l = get_font(self._width / 10)
 
         current_width, current_height = self.get_size()
         button_w = 46

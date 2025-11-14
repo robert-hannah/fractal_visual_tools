@@ -12,9 +12,9 @@ from typing import Callable
 import pygame
 
 # Local
-from real_time_visualiser.utilities.colours import *
 from real_time_visualiser.widgets.widget import Widget
 from real_time_visualiser.internal_types.timescale import Timescale
+from real_time_visualiser.utilities import *
 
 
 class TimescaleButton(Widget):
@@ -37,7 +37,7 @@ class TimescaleButton(Widget):
         self.active = False
         self.timescale = timescale
         self.callback = callback
-        self.font = pygame.font.SysFont("verdana", int(self._width / 3))
+        self.font = get_font(self._width / 3)
 
     def on_click(self, event: pygame.event.Event):
         if self.get_rect().collidepoint(event.pos):
