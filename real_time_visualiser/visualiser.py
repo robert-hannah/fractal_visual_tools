@@ -29,10 +29,13 @@ def stop_visual():
 def update_data(
         candles: dict[str, list[dict[str, float | int]]],
         features: dict[str, dict[str, dict[str, list[float | int]]]],
-        # account_data: dict[str, float | int],
-        # trade_log : list[dict[str, float | int]]
+        account_data: dict[str, float | int],
+        trade_overview: dict[str, float | int],
+        trade_log: list[dict[str, float | int]]
 ):
     """ Update data in the pygame window """
     global pygame_window
     if pygame_window:
-        pygame_window.update_queue(candles, features)
+        pygame_window.update_queue(
+            candles, features, account_data, trade_overview, trade_log
+        )

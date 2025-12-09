@@ -57,6 +57,6 @@ class Header(Widget):
 
         # Title
         ohlc_surface = self.font_l_bold.render(
-            "Future Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) - Live Viewer", True, ACCENT
+            "Framework for Real-time Automated Crypto Trading and Adaptive Learning (FRACTAL) - Live Viewer", True, ACCENT
         )
         surface.blit(ohlc_surface, (x + left_margin, y + top_margin))

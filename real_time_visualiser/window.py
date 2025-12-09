@@ -70,7 +70,9 @@ class Window:
             widgets = \
                 [
                     Header(current_width, current_height, 0.5, 1, 99, 4),
-                    AccountOverview(current_width, current_height, 0.5, 6, 24, 20),
+                    AccountOverview(
+                        current_width, current_height, 0.5, 6, 24, 20
+                    ),
                     TimescaleSelector(
                         current_width, current_height, 0.5, 27, 24, 5,
                         self._data
@@ -115,10 +117,13 @@ class Window:
     def stop(self):
         self._running = False
 
-    def update_queue(self, candles, features):
+    def update_queue(self, candles, features, account_data, trade_overview, trade_log):
         data_dict = {
             "candles": candles,
-            "features": features
+            "features": features,
+            "account_data": account_data,
+            "trade_overview": trade_overview,
+            "trade_log": trade_log
         }
         self._queue.put(data_dict)
         # print("Candles updated")

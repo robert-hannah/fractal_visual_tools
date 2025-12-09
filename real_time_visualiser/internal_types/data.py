@@ -6,13 +6,15 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
-from typing import Any
+from typing import Any, Optional
 
 # Package
 
 # Local
 from real_time_visualiser.internal_types.candle import Candle
 from real_time_visualiser.internal_types.timescale import Timescale
+from real_time_visualiser.internal_types.account_data import AccountData
+from real_time_visualiser.internal_types.trade_overview import TradeOverview
 from real_time_visualiser.utilities import IndicatorColourController
 
 
@@ -20,6 +22,8 @@ class Data:
     def __init__(self):
         self.candles: dict[Timescale, list[Candle]] = {}
         self.features: dict[Timescale, dict[str, dict[str, list[float | int]]]] = {}
+        self.account_data: Optional[AccountData] = None
+        self.trade_overview: Optional[TradeOverview] = None
         self._active_features: list[str] = []
         self.selected_timescale: Timescale = Timescale.M1
         self._is_none = True
@@ -33,22 +37,52 @@ class Data:
         self._active_features = []
 
     def populate_from_fractal(self, data_dict: dict[str, Any]):
-        candle_data = data_dict["candles"]
         self._is_none = False
-        self.candles[Timescale.M1] = self._build_candles_from_raw_data(candle_data[Timescale.M1.name])
-        self.candles[Timescale.M5] = self._build_candles_from_raw_data(candle_data[Timescale.M5.name])
-        self.candles[Timescale.M15] = self._build_candles_from_raw_data(candle_data[Timescale.M15.name])
-        self.candles[Timescale.M30] = self._build_candles_from_raw_data(candle_data[Timescale.M30.name])
-        self.candles[Timescale.H1] = self._build_candles_from_raw_data(candle_data[Timescale.H1.name])
-        self.candles[Timescale.H4] = self._build_candles_from_raw_data(candle_data[Timescale.H4.name])
+
+        candle_data = data_dict["candles"]
+        if candle_data:
+            self.candles[Timescale.M1] = self._build_candles_from_raw_data(candle_data[Timescale.M1.name])
+            self.candles[Timescale.M5] = self._build_candles_from_raw_data(candle_data[Timescale.M5.name])
+            self.candles[Timescale.M15] = self._build_candles_from_raw_data(candle_data[Timescale.M15.name])
+            self.candles[Timescale.M30] = self._build_candles_from_raw_data(candle_data[Timescale.M30.name])
+            self.candles[Timescale.H1] = self._build_candles_from_raw_data(candle_data[Timescale.H1.name])
+            self.candles[Timescale.H4] = self._build_candles_from_raw_data(candle_data[Timescale.H4.name])
 
         feature_data = data_dict["features"]
-        self.features[Timescale.M1] = feature_data[Timescale.M1.name]
-        self.features[Timescale.M5] = feature_data[Timescale.M5.name]
-        self.features[Timescale.M15] = feature_data[Timescale.M15.name]
-        self.features[Timescale.M30] = feature_data[Timescale.M30.name]
-        self.features[Timescale.H1] = feature_data[Timescale.H1.name]
-        self.features[Timescale.H4] = feature_data[Timescale.H4.name]
+        if feature_data:
+            self.features[Timescale.M1] = feature_data[Timescale.M1.name]
+            self.features[Timescale.M5] = feature_data[Timescale.M5.name]
+            self.features[Timescale.M15] = feature_data[Timescale.M15.name]
+            self.features[Timescale.M30] = feature_data[Timescale.M30.name]
+            self.features[Timescale.H1] = feature_data[Timescale.H1.name]
+            self.features[Timescale.H4] = feature_data[Timescale.H4.name]
+
+        account_data = data_dict["account_data"]
+        if account_data:
+            self.account_data = AccountData(
+                total_account_value=account_data["total_account_value"],
+                account_value_available=account_data["account_value_available"],
+                account_value_in_trades_excluding_margin=account_data["account_value_in_trades_excluding_margin"],
+                account_value_in_trades_including_margin=account_data["account_value_in_trades_including_margin"],
+                margin_call_percentage=account_data["margin_call_percentage"],
+                current_leverage=account_data["current_leverage"]
+            )
+
+        trade_overview = data_dict["trade_overview"]
+        if trade_overview:
+            self.trade_overview = TradeOverview(
+                value_in_active_trades=trade_overview["value_in_active_trades"],
+                active_trade_count=trade_overview["active_trade_count"],
+                value_in_pending_trades=trade_overview["value_in_pending_trades"],
+                pending_trade_count=trade_overview["pending_trade_count"],
+                long_trades_active_or_pending_count=trade_overview["long_trades_active_or_pending_count"],
+                short_trades_active_or_pending_count=trade_overview["short_trades_active_or_pending_count"],
+                all_trades_active_or_pending_count=trade_overview["all_trades_active_or_pending_count"]
+            )
+
+        trade_log = data_dict["trade_log"]
+        if trade_log:
+            print("Trade log is currently not supported in the visualiser.")
 
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]

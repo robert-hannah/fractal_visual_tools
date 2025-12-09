@@ -41,6 +41,7 @@ class AccountOverview(Widget):
             surface: pygame.Surface,
             parent_size: tuple[int, int],
             parent_position: tuple[int, int] = (0, 0),
+            data: Data = Data(),
             **kwargs
     ):
         # Update geometry
@@ -63,7 +64,7 @@ class AccountOverview(Widget):
         # Balance
         ohlc_surface = self.font_s.render("Realised Balance:", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 1.5, y + top_margin * 3.5))
-        ohlc_surface = self.font_l.render("£123,456.78", True, ACCENT)
+        ohlc_surface = self.font_l.render(f"£{float(data.account_data.total_account_value):,.2f}", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 1.5, y + top_margin * 5))
 
         # Active trade_log
@@ -72,9 +73,9 @@ class AccountOverview(Widget):
         ohlc_surface = self.font_s.render("Active Trades:", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 1.5, y + top_margin * 12.5))
 
-        ohlc_surface = self.font_s_bold.render("1.23%", True, ACCENT)
+        ohlc_surface = self.font_s_bold.render(f"{float(data.account_data.margin_call_percentage * 100):.2f}%", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 9, y + top_margin * 10.5))
-        ohlc_surface = self.font_s_bold.render("/   £123.45", True, ACCENT)
+        ohlc_surface = self.font_s_bold.render(f"/   £{float(data.trade_overview.value_in_active_trades):.2f}", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 12.25, y + top_margin * 10.5))
-        ohlc_surface = self.font_s_bold.render("2", True, ACCENT)
+        ohlc_surface = self.font_s_bold.render(f"{data.trade_overview.active_trade_count}", True, ACCENT)
         surface.blit(ohlc_surface, (x + left_margin * 9, y + top_margin * 12.5))

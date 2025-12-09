@@ -54,11 +54,39 @@ def build_test_feature_registry() -> dict[str, dict[str, dict[str, list[float | 
 
     return feature_registry
 
+def build_account_data() -> dict[str, float | int]:
+    return {
+        "total_account_value": 12345.67,
+        "account_value_available": 123.456,
+        "account_value_in_trades_excluding_margin": 4526.1,
+        "account_value_in_trades_including_margin": 523,
+        "margin_call_percentage": 0.4,
+        "current_leverage": 4.5
+    }
 
+def build_trade_overview() -> dict[str, float | int]:
+    return {
+        "value_in_active_trades": 453.6743,
+        "active_trade_count": 5,
+        "value_in_pending_trades": 32.1,
+        "pending_trade_count": 2,
+        "long_trades_active_or_pending_count": 6,
+        "short_trades_active_or_pending_count": 1,
+        "all_trades_active_or_pending_count": 7
+    }
+
+def build_trade_log() -> list[dict[str, float | int]]:
+    return []
 
 if __name__ == "__main__":
     visualiser.start_visual()
 
     while True:
-        visualiser.update_data(build_test_price_registry(), build_test_feature_registry())
+        visualiser.update_data(
+            build_test_price_registry(),
+            build_test_feature_registry(),
+            build_account_data(),
+            build_trade_overview(),
+            build_trade_log()
+        )
         time.sleep(5)
