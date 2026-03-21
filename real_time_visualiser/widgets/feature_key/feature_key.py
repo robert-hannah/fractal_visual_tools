@@ -33,6 +33,7 @@ class FeatureKey(Widget):
             parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=WID_BG
         )
         self.data = data
+        self.font_title = get_font(self._height / 16, bold=True)
         self.font_s = get_font(self._width / 30)
         self.font_m_bold = get_font(self._width / 20, bold=True)
         self.font_l = get_font(self._width / 10)
@@ -45,9 +46,9 @@ class FeatureKey(Widget):
                 parent_width=current_width,
                 parent_height=current_height,
                 x_start_perc=(2.5 + (i % 2) * button_w + (i % 2) * 2.25),
-                y_start_perc=10 + 8 * floor(i / 2),
+                y_start_perc=12 + 11 * floor(i / 2),
                 width_perc=button_w,
-                height_perc=7,
+                height_perc=9,
                 name=name,
                 callback=self.button_clicked,
                 bg_colour=DARK_GRAY,
@@ -70,22 +71,19 @@ class FeatureKey(Widget):
             parent_position: tuple[int, int] = (0, 0),
             **kwargs
     ):
-        # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
         pygame.draw.rect(
-            surface,
-            self.bg_colour,
+            surface, self.bg_colour,
             (self._x, self._y, self._width, self._height),
             border_radius=self.border_radius
         )
 
         x, y = self.get_position()
-        top_margin = self._width / 30
-        left_margin = self._width / 26
+        pad_x = self._width / 14
+        pad_y = self._height / 16
 
-        # Title
-        ohlc_surface = self.font_m_bold.render("Feature Key", True, WHITE)
-        surface.blit(ohlc_surface, (x + left_margin, y + top_margin))
+        title = self.font_title.render("Indicators", True, WHITE)
+        surface.blit(title, (int(x + pad_x * 0.6), int(y + pad_y * 0.5)))
 
         for b in self.buttons.values():
             b.draw(surface, self.get_size(), self.get_position())

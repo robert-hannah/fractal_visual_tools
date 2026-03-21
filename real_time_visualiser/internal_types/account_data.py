@@ -17,14 +17,26 @@ class AccountData:
             self,
             total_account_value: float,
             account_value_available: float,
-            account_value_in_trades_excluding_margin: float,
-            account_value_in_trades_including_margin: float,
-            margin_call_percentage: float,  # 1.0 == 100 % == margin call triggered
-            current_leverage: float
+            capital_deployed: float,
+
+            current_leverage: float,
+            full_notional_exposure: float,
+            equity: float,
+            margin_rate: float,
+            unrealised_pnl: float,
+            used_margin: float,
+            margin_level: float,
+            margin_call_level: float
     ):
         self.total_account_value = total_account_value
         self.account_value_available = account_value_available
-        self.account_value_in_trades_excluding_margin = account_value_in_trades_excluding_margin
-        self.account_value_in_trades_including_margin = account_value_in_trades_including_margin
-        self.margin_call_percentage = margin_call_percentage
+        self.capital_deployed = capital_deployed
+
         self.current_leverage = current_leverage
+        self.full_notional_exposure = full_notional_exposure
+        self.equity = equity
+        self.margin_rate = margin_rate
+        self.unrealised_pnl = unrealised_pnl
+        self.used_margin = used_margin
+        self.margin_level = margin_level
+        self.margin_call_level = margin_call_level

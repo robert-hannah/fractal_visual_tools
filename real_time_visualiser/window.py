@@ -71,14 +71,14 @@ class Window:
                 [
                     Header(current_width, current_height, 0.5, 1, 99, 4),
                     AccountOverview(
-                        current_width, current_height, 0.5, 6, 24, 20
+                        current_width, current_height, 0.5, 6, 24, 35
                     ),
                     TimescaleSelector(
-                        current_width, current_height, 0.5, 27, 24, 5,
+                        current_width, current_height, 0.5, 42, 24, 5,
                         self._data
                     ),
                     FeatureKey(
-                        current_width, current_height, 0.5, 33, 24, 48,
+                        current_width, current_height, 0.5, 48, 24, 33,
                         self._data
                     ),
                     CandleDisplay(

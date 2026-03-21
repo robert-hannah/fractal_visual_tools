@@ -62,10 +62,15 @@ class Data:
             self.account_data = AccountData(
                 total_account_value=account_data["total_account_value"],
                 account_value_available=account_data["account_value_available"],
-                account_value_in_trades_excluding_margin=account_data["account_value_in_trades_excluding_margin"],
-                account_value_in_trades_including_margin=account_data["account_value_in_trades_including_margin"],
-                margin_call_percentage=account_data["margin_call_percentage"],
-                current_leverage=account_data["current_leverage"]
+                capital_deployed=account_data["capital_deployed"],
+                current_leverage=account_data["current_leverage"],
+                full_notional_exposure=account_data["full_notional_exposure"],
+                equity=account_data["equity"],
+                margin_rate=account_data["margin_rate"],
+                unrealised_pnl=account_data["unrealised_pnl"],
+                used_margin=account_data["used_margin"],
+                margin_level=account_data["margin_level"],
+                margin_call_level=account_data["margin_call_level"]
             )
 
         trade_overview = data_dict["trade_overview"]
@@ -77,7 +82,12 @@ class Data:
                 pending_trade_count=trade_overview["pending_trade_count"],
                 long_trades_active_or_pending_count=trade_overview["long_trades_active_or_pending_count"],
                 short_trades_active_or_pending_count=trade_overview["short_trades_active_or_pending_count"],
-                all_trades_active_or_pending_count=trade_overview["all_trades_active_or_pending_count"]
+                all_trades_active_or_pending_count=trade_overview["all_trades_active_or_pending_count"],
+                total_unrealised_pnl=trade_overview["total_unrealised_pnl"],
+                best_trade_pnl=trade_overview["best_trade_pnl"],
+                worst_trade_pnl=trade_overview["worst_trade_pnl"],
+                win_rate=trade_overview["win_rate"],
+                closed_trade_count=trade_overview["closed_trade_count"]
             )
 
         trade_log = data_dict["trade_log"]

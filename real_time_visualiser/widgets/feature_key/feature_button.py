@@ -32,14 +32,14 @@ class FeatureButton(Widget):
             is_active: bool = False
     ):
         super().__init__(
-            parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc, bg_colour=bg_colour,
-            border_radius=5
+            parent_width, parent_height, x_start_perc, y_start_perc, width_perc, height_perc,
+            bg_colour=bg_colour, border_radius=5
         )
-        self.name = name
-        self.callback = callback
-        self.font = get_font(self._width / 10)
+        self.name             = name
+        self.callback         = callback
         self.indicator_colour = indicator_colour
-        self.is_active = is_active
+        self.is_active        = is_active
+        self.font             = get_font(self._height * 0.38)
 
     def on_click(self, event: pygame.event.Event):
         if self.get_rect().collidepoint(event.pos):
@@ -52,38 +52,31 @@ class FeatureButton(Widget):
             parent_position: tuple[int, int] = (0, 0),
             **kwargs
     ):
-        # Update geometry
         self.update_with_parent(*parent_size, *parent_position)
-        pygame.draw.rect(
-            surface,
-            color=self.bg_colour,
-            rect=self.get_rect(),
-            border_radius=self.border_radius
-        )
 
-        # --- Draw red square on the right ---
         widget_rect = self.get_rect()
-        square_size = int(self._height * 0.6)
-        square_padding = int(self._width * 0.075)  # pixels from right edge
-        square_rect = pygame.Rect(
-            widget_rect.right - square_padding - square_size,
-            widget_rect.centery - square_size // 2,
-            square_size,
-            square_size
-        )
+
+        # Background — slightly brighter when active
+        bg = self.bg_colour
+        if self.is_active:
+            bg = tuple(min(255, c + 18) for c in self.bg_colour)
+        pygame.draw.rect(surface, bg, widget_rect, border_radius=self.border_radius)
+
+        # Left-side vertical bar indicator
+        bar_w   = max(3, int(self._width * 0.025))
+        bar_h   = int(self._height * 0.55)
+        bar_x   = widget_rect.left
+        bar_y   = widget_rect.centery - bar_h // 2
+        bar_col = self.indicator_colour if self.is_active else (60, 65, 75)
         pygame.draw.rect(
-            surface,
-            self.indicator_colour if self.is_active else MED_GRAY,
-            square_rect,
-            border_radius=int(self._width * 0.02)
+            surface, bar_col,
+            pygame.Rect(bar_x, bar_y, bar_w, bar_h),
+            border_radius=bar_w,
         )
 
-        # Render the label surface
-        label_surface = self.font.render(self.name, True, ACCENT)
-
-        # Get both rects
-        widget_rect = self.get_rect()
-        label_rect = label_surface.get_rect(center=widget_rect.center)
-
-        # Blit text centered inside the widget
-        surface.blit(label_surface, label_rect)
+        # Label — full WHITE when active, dimmed when inactive
+        label_col = WHITE if self.is_active else (110, 118, 130)
+        label     = self.font.render(self.name, True, label_col)
+        label_x   = widget_rect.left + bar_w + int(self._width * 0.06)
+        label_y   = widget_rect.centery - label.get_height() // 2
+        surface.blit(label, (label_x, label_y))

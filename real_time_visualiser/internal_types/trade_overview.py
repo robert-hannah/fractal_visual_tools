@@ -21,7 +21,13 @@ class TradeOverview:
             pending_trade_count: int,
             long_trades_active_or_pending_count: int,
             short_trades_active_or_pending_count: int,
-            all_trades_active_or_pending_count: int
+            all_trades_active_or_pending_count: int,
+            total_unrealised_pnl: float = 0.0,
+            best_trade_pnl: float = 0.0,
+            worst_trade_pnl: float = 0.0,
+            win_rate: float = 0.0,
+            closed_trade_count: int = 0
+
     ):
         self.value_in_active_trades = value_in_active_trades
         self.active_trade_count = active_trade_count
@@ -30,3 +36,8 @@ class TradeOverview:
         self.long_trades_active_or_pending_count = long_trades_active_or_pending_count
         self.short_trades_active_or_pending_count = short_trades_active_or_pending_count
         self.all_trades_active_or_pending_count = all_trades_active_or_pending_count
+        self.total_unrealised_pnl = total_unrealised_pnl
+        self.best_trade_pnl = best_trade_pnl
+        self.worst_trade_pnl = worst_trade_pnl
+        self.win_rate = win_rate
+        self.closed_trade_count = closed_trade_count
