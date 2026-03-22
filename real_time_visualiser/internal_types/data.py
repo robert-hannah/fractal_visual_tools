@@ -15,6 +15,8 @@ from real_time_visualiser.internal_types.candle import Candle
 from real_time_visualiser.internal_types.timescale import Timescale
 from real_time_visualiser.internal_types.account_data import AccountData
 from real_time_visualiser.internal_types.trade_overview import TradeOverview
+from real_time_visualiser.internal_types.trade_log import TradeLog
+from real_time_visualiser.internal_types.trade import Trade
 from real_time_visualiser.utilities import IndicatorColourController
 
 
@@ -24,6 +26,7 @@ class Data:
         self.features: dict[Timescale, dict[str, dict[str, list[float | int]]]] = {}
         self.account_data: Optional[AccountData] = None
         self.trade_overview: Optional[TradeOverview] = None
+        self.trade_log: Optional[TradeLog] = None
         self._active_features: list[str] = []
         self.selected_timescale: Timescale = Timescale.M1
         self._is_none = True
@@ -92,7 +95,32 @@ class Data:
 
         trade_log = data_dict["trade_log"]
         if trade_log:
-            print("Trade log is currently not supported in the visualiser.")
+            self.trade_log = TradeLog(
+                [
+                    Trade(
+                        uid=trade["uid"],
+                        is_valid=trade["is_valid"],
+                        trade_size_value=trade["trade_size_value"],
+                        trade_size_with_leverage_value=trade["trade_size_with_leverage_value"],
+                        time_of_candle_ms=trade["time_of_candle_ms"],
+                        time_of_signal_ms=trade["time_of_signal_ms"],
+                        time_of_validation_ms=trade["time_of_validation_ms"],
+                        ticker=trade["ticker"],
+                        trade_direction=trade["trade_direction"],
+                        target_entry_price=trade["target_entry_price"],
+                        stop_loss_value=trade["stop_loss_value"],
+                        stop_loss_percentage=trade["stop_loss_percentage"],
+                        take_profit_value=trade["take_profit_value"],
+                        take_profit_percentage=trade["take_profit_percentage"],
+                        risk_reward_ratio=trade["risk_reward_ratio"],
+                        signal_agent_name=trade["signal_agent_name"],
+                        trade_state=trade["trade_state"],
+                        trade_result_value=trade["trade_result_value"],
+                        trade_result_percentage=trade["trade_result_percentage"]
+                    )
+                    for trade in trade_log
+                ]
+            )
 
     def get_candles_for_selected_timescale(self) -> list[Candle]:
         return self.candles[self.selected_timescale]

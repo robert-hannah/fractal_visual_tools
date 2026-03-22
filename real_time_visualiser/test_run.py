@@ -88,8 +88,31 @@ def build_trade_overview() -> dict[str, float | int]:
         "closed_trade_count": 12
     }
 
-def build_trade_log() -> list[dict[str, float | int]]:
-    return []
+def build_trade_log() -> list[dict[str, float | int | str]]:
+    return [
+        {
+            "uid": f"BTCUSD_L_{i}",
+            "is_valid": True,
+            "trade_size_value": 102.3 + i,
+            "trade_size_with_leverage_value": 402.3 + i,
+            "time_of_candle_ms": 1640995440000,
+            "time_of_signal_ms": 1640995450000 + i * 10_000,
+            "time_of_validation_ms": 1640995460000,
+            "ticker": "BTCUSD",
+            "trade_direction": "LONG",
+            "target_entry_price": 100000 + i,
+            "stop_loss_value": 99000 + i,
+            "stop_loss_percentage": 0.01,
+            "take_profit_value": 101000 + i,
+            "take_profit_percentage": 0.01,
+            "risk_reward_ratio": 1.1 +  i,
+            "signal_agent_name": f"Agent{i}",
+            "trade_state": "ABANDONED",
+            "trade_result_value": -7 + i,
+            "trade_result_percentage": -7 + i,
+        } for i in range(10)
+    ]
+
 
 if __name__ == "__main__":
     visualiser.start_visual()

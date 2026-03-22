@@ -31,7 +31,7 @@ def update_data(
         features: dict[str, dict[str, dict[str, list[float | int]]]],
         account_data: dict[str, float | int],
         trade_overview: dict[str, float | int],
-        trade_log: list[dict[str, float | int]]
+        trade_log: list[dict[str, float | int | str]]
 ):
     """ Update data in the pygame window """
     global pygame_window
