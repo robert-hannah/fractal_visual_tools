@@ -46,9 +46,8 @@ class AccountOverview(Widget):
     # ------------------------------------------------------------------
     #  Helpers
     # ------------------------------------------------------------------
-
+    @staticmethod
     def _draw_arc_ring(
-            self,
             surface: pygame.Surface,
             cx: float, cy: float,
             radius: float,
@@ -82,8 +81,8 @@ class AccountOverview(Widget):
                 thickness,
             )
 
+    @staticmethod
     def _draw_horizontal_bar(
-            self,
             surface: pygame.Surface,
             x: float, y: float,
             bar_w: float, bar_h: float,
@@ -99,11 +98,13 @@ class AccountOverview(Widget):
             pygame.draw.rect(surface, fill_colour,
                              pygame.Rect(x, y, fill_w, bar_h), border_radius=radius)
 
-    def _blit_centred(self, surface, font, text, colour, cx, cy):
+    @staticmethod
+    def _blit_centred(surface, font, text, colour, cx, cy):
         rendered = font.render(text, True, colour)
         surface.blit(rendered, rendered.get_rect(center=(int(cx), int(cy))))
 
-    def _blit_right(self, surface, font, text, colour, rx, y):
+    @staticmethod
+    def _blit_right(surface, font, text, colour, rx, y):
         rendered = font.render(text, True, colour)
         surface.blit(rendered, rendered.get_rect(topright=(int(rx), int(y))))
 
@@ -118,7 +119,8 @@ class AccountOverview(Widget):
         label_y = int(cy - label.get_height() / 2)
         surface.blit(label, (int(lx) + sq_size + 5, label_y))
 
-    def _divider(self, surface, x, y, W, pad_x, colour):
+    @staticmethod
+    def _divider(surface, x, y, W, pad_x, colour):
         pygame.draw.line(
             surface, colour,
             (int(x + pad_x * 1.5), int(y)),
@@ -229,10 +231,10 @@ class AccountOverview(Widget):
 
         # ── BALANCE ───────────────────────────────────────────────────
         pnl_col  = LONG_COL if unreal_pnl >= 0 else SHORT_COL
-        pnl_sign = "+" if unreal_pnl >= 0 else ""
+        pnl_sign = "+" if unreal_pnl >= 0 else "-"
 
         lbl  = self.font_s.render("Total Account Value", True, DIM)
-        pnl  = self.font_xs.render(f"Unrealised  {pnl_sign}£{unreal_pnl:,.2f}", True, pnl_col)
+        pnl  = self.font_xs.render(f"Unrealised  {pnl_sign}£{abs(unreal_pnl):,.2f}", True, pnl_col)
         bal  = self.font_l.render(f"£{total_val:,.2f}", True, ACCENT)
 
         surface.blit(lbl, (int(bar_x), int(sy_balance)))
@@ -248,10 +250,12 @@ class AccountOverview(Widget):
                      (int(bar_x), int(sy_bar + h_bar * 0.04)))
 
         # Track + deployed fill
-        self._draw_horizontal_bar(surface, bar_x, bar_y,
-                                  bar_w, bar_h, 1.0, TRACK_COL, TRACK_COL, bar_r)
-        self._draw_horizontal_bar(surface, bar_x, bar_y,
-                                  bar_w, bar_h, traded_frac, TRACK_COL, ACCENT, bar_r)
+        self._draw_horizontal_bar(
+            surface, bar_x, bar_y, bar_w, bar_h, 1.0, TRACK_COL, TRACK_COL, bar_r
+        )
+        self._draw_horizontal_bar(
+            surface, bar_x, bar_y,bar_w, bar_h, traded_frac, TRACK_COL, ACCENT, bar_r
+        )
 
         # Margin call pill marker
         call_frac  = max(0.0, min(1.0, call_equity_thresh / total_val)) if total_val else 0
@@ -266,12 +270,14 @@ class AccountOverview(Widget):
 
         # Legend
         legend_cy = sy_bar + h_bar * 0.9
-        self._square_label(surface, self.font_xs,
-                           f"Deployed  £{in_trades:,.0f}  ({traded_frac * 100:.1f}%)",
-                           DIM, ACCENT, bar_x, legend_cy)
-        self._square_label(surface, self.font_xs,
-                           f"Available  £{available:,.0f}  ({avail_frac * 100:.1f}%)",
-                           DIM, TRACK_COL, bar_x + W * 0.42, legend_cy)
+        self._square_label(
+            surface, self.font_xs,f"Deployed  £{in_trades:,.0f}  ({traded_frac * 100:.1f}%)", DIM, ACCENT,
+            bar_x, legend_cy
+        )
+        self._square_label(
+            surface, self.font_xs,f"Available  £{available:,.0f}  ({avail_frac * 100:.1f}%)", DIM, TRACK_COL,
+            bar_x + W * 0.42, legend_cy
+        )
 
         # ── RINGS ─────────────────────────────────────────────────────
         ring_radius = min(W * 0.13, h_rings * 0.36) * 0.75
@@ -284,11 +290,15 @@ class AccountOverview(Widget):
         cx_right = x + W * 0.82
 
         # Left: margin risk
-        self._draw_arc_ring(surface, cx_left, rings_cy, ring_radius,
-                            danger_fraction, TRACK_COL, margin_col, ring_thick)
-        self._blit_centred(surface, self.font_ring,
-                           f"{danger_fraction * 100:.0f}%", WHITE, cx_left, rings_cy)
-        self._blit_centred(surface, self.font_xs, "Margin Risk", DIM, cx_left, label_cy)
+        self._draw_arc_ring(
+            surface, cx_left, rings_cy, ring_radius, danger_fraction, TRACK_COL, margin_col, ring_thick
+        )
+        self._blit_centred(
+            surface, self.font_ring,f"{danger_fraction * 100:.0f}%", WHITE, cx_left, rings_cy
+        )
+        self._blit_centred(
+            surface, self.font_xs, "Margin Risk", DIM, cx_left, label_cy
+        )
 
         # Centre: win rate
         MIN_SAMPLE = 10
@@ -301,23 +311,30 @@ class AccountOverview(Widget):
         win_frac = win_rate if sufficient_sample else 0.0
         win_label = f"{win_rate * 100:.0f}%" if sufficient_sample else "—"
 
-        self._draw_arc_ring(surface, cx_centre, rings_cy, ring_radius,
-                            win_frac, TRACK_COL, win_col, ring_thick)
-        self._blit_centred(surface, self.font_ring, win_label, WHITE, cx_centre, rings_cy)
+        self._draw_arc_ring(
+            surface, cx_centre, rings_cy, ring_radius, win_frac, TRACK_COL, win_col, ring_thick
+        )
+        self._blit_centred(
+            surface, self.font_ring, win_label, WHITE, cx_centre, rings_cy
+        )
         if not sufficient_sample:
-            self._blit_centred(surface, self.font_xs,
-                               f"n={closed_trade_count}", DIM,
-                               cx_centre, rings_cy + ring_radius * 0.45)
+            self._blit_centred(
+                surface, self.font_xs,f"n={closed_trade_count}", DIM, cx_centre, rings_cy + ring_radius * 0.45
+            )
         self._blit_centred(surface, self.font_xs, "Win Rate", DIM, cx_centre, label_cy)
 
         # Right: leverage
         lev_frac = min(leverage / max_leverage, 1.0)
         lev_col = SHORT_COL if leverage > 7 else WARN_COL if leverage > 4 else LONG_COL
-        self._draw_arc_ring(surface, cx_right, rings_cy, ring_radius,
-                            lev_frac, TRACK_COL, lev_col, ring_thick)
-        self._blit_centred(surface, self.font_ring,
-                           f"{leverage:.1f}×", WHITE, cx_right, rings_cy)
-        self._blit_centred(surface, self.font_xs, "Leverage", DIM, cx_right, label_cy)
+        self._draw_arc_ring(
+            surface, cx_right, rings_cy, ring_radius, lev_frac, TRACK_COL, lev_col, ring_thick
+        )
+        self._blit_centred(
+            surface, self.font_ring,f"{leverage:.1f}×", WHITE, cx_right, rings_cy
+        )
+        self._blit_centred(
+            surface, self.font_xs, "Leverage", DIM, cx_right, label_cy
+        )
 
         # ── INFO (notional + margin note) ─────────────────────────────
         self._divider(surface, x, sy_info, W, pad_x, TRACK_COL)
@@ -366,10 +383,12 @@ class AccountOverview(Widget):
         ls_bx    = cx_ls - ls_bar_w / 2
         long_frac = long_count / all_count if all_count else 0
 
-        self._draw_horizontal_bar(surface, ls_bx, sy_trades + h_trades * 0.25,
-                                  ls_bar_w, ls_bar_h, 1.0, SHORT_COL, SHORT_COL)
-        self._draw_horizontal_bar(surface, ls_bx, sy_trades + h_trades * 0.25,
-                                  ls_bar_w, ls_bar_h, long_frac, SHORT_COL, LONG_COL)
+        self._draw_horizontal_bar(
+            surface, ls_bx, sy_trades + h_trades * 0.25, ls_bar_w, ls_bar_h, 1.0, SHORT_COL, SHORT_COL
+        )
+        self._draw_horizontal_bar(
+            surface, ls_bx, sy_trades + h_trades * 0.25, ls_bar_w, ls_bar_h, long_frac, SHORT_COL, LONG_COL
+        )
 
         surface.blit(
             self.font_xs_bold.render(f"L {long_count}", True, LONG_COL),

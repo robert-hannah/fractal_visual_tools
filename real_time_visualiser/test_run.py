@@ -69,7 +69,7 @@ def build_account_data() -> dict[str, float | int]:
         "used_margin": 4122.21 * 4.5 * 0.02,        # actual margin locked up by broker by open positions, leverage and margin rate
         "margin_level": 12302.46 / (4122.21 * 4.5 * 0.02),   # (equity / used_margin) * 100 — THE key risk metric
                                                     # e.g. 1347% = very safe, 110% = danger zone
-        "margin_call_level": 1.0                    # broker threshold, typically 100% (store as a config constant really)
+        "margin_call_level": 1.0                    #
     }
 
 def build_trade_overview() -> dict[str, float | int]:
@@ -81,7 +81,7 @@ def build_trade_overview() -> dict[str, float | int]:
         "long_trades_active_or_pending_count": 6,
         "short_trades_active_or_pending_count": 1,
         "all_trades_active_or_pending_count": 7,
-        "total_unrealised_pnl": -43.21,  # sum of floating P&L across all open trades
+        "total_runtime_realised_pnl": -43.21,  # sum of floating P&L across all open trades
         "best_trade_pnl": 120.50,  # useful for display
         "worst_trade_pnl": -87.30,  # useful for risk display
         "win_rate": 0.67,

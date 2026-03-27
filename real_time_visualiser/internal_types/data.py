@@ -86,7 +86,7 @@ class Data:
                 long_trades_active_or_pending_count=trade_overview["long_trades_active_or_pending_count"],
                 short_trades_active_or_pending_count=trade_overview["short_trades_active_or_pending_count"],
                 all_trades_active_or_pending_count=trade_overview["all_trades_active_or_pending_count"],
-                total_unrealised_pnl=trade_overview["total_unrealised_pnl"],
+                total_runtime_realised_pnl=trade_overview["total_runtime_realised_pnl"],
                 best_trade_pnl=trade_overview["best_trade_pnl"],
                 worst_trade_pnl=trade_overview["worst_trade_pnl"],
                 win_rate=trade_overview["win_rate"],
