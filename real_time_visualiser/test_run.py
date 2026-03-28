@@ -66,7 +66,7 @@ def build_account_data() -> dict[str, float | int]:
         "equity": 12302.46,                         # total_account_value - unrealised_pnl
         "margin_rate": 0.02,                        # Defined by broker, typically 2%
         "unrealised_pnl": -43.21,                   # floating P&L on open positions — affects equity in real time
-        "used_margin": 4122.21 * 4.5 * 0.02,        # actual margin locked up by broker by open positions, leverage and margin rate
+        "used_margin": 4122.21 * 4.5 * 0.02,        # actual margin locked up by broker by open positions, leverage and margin rate (~£371)
         "margin_level": 12302.46 / (4122.21 * 4.5 * 0.02),   # (equity / used_margin) * 100 — THE key risk metric
                                                     # e.g. 1347% = very safe, 110% = danger zone
         "margin_call_level": 1.0                    #

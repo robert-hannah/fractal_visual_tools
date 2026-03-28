@@ -96,7 +96,7 @@ class CandleDisplay(Widget):
             border_radius=self.border_radius
         )
 
-        if data.is_not_none():
+        if data.is_not_none() and data.candles and data.features:
             # Build price conversion calc
             calc = PriceToPixelCalc(
                 pixel_min=self._y + self._height * self.standard_wid_size[1] / 100,
