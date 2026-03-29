@@ -24,14 +24,15 @@ class Trade:
             time_of_validation_ms: int,
             time_of_execution_ms: int,
             time_of_close_ms: int,
-            close_price: float,
             ticker: str,
             trade_direction: str,
             target_entry_price: float,
+            actual_entry_price: float,
             stop_loss_value: float,
             stop_loss_percentage: float,
             take_profit_value: float,
             take_profit_percentage: float,
+            actual_exit_price: float,
             risk_reward_ratio: float,
             signal_agent_name: str,
             trade_state: str,
@@ -47,14 +48,15 @@ class Trade:
         self.time_of_validation_ms = time_of_validation_ms
         self.time_of_execution_ms = time_of_execution_ms
         self.time_of_close_ms = time_of_close_ms
-        self.close_price = close_price
         self.ticker = ticker
         self.trade_direction = trade_direction
         self.target_entry_price = target_entry_price
+        self.actual_entry_price = actual_entry_price
         self.stop_loss_value = stop_loss_value
         self.stop_loss_percentage = stop_loss_percentage
         self.take_profit_value = take_profit_value
         self.take_profit_percentage = take_profit_percentage
+        self.actual_exit_price = actual_exit_price
         self.risk_reward_ratio = risk_reward_ratio
         self.signal_agent_name = signal_agent_name
         self.trade_state = trade_state

@@ -70,7 +70,7 @@ class TradeOverlay(Widget):
             if trade.trade_state not in ("OPEN", "CLOSED"):
                 continue
 
-            entry_y = int(price_to_pixel_calc.find_pixel_from_price(trade.target_entry_price))
+            entry_y = int(price_to_pixel_calc.find_pixel_from_price(trade.actual_entry_price))
             sl_y = int(price_to_pixel_calc.find_pixel_from_price(trade.stop_loss_value))
             tp_y = int(price_to_pixel_calc.find_pixel_from_price(trade.take_profit_value))
 
@@ -125,8 +125,8 @@ class TradeOverlay(Widget):
                 if exec_x is None or close_x is None:
                     continue
 
-                entry_x = int(close_x)  # This is a bit dodge, not sure what's up here, but it looks correct when it's switched
-                end_x = int(exec_x)     # This is all claude code, and it used up all it's tokens trying to correct this lol
+                entry_x = int(exec_x)
+                end_x = int(close_x)
 
                 # Vertical spine at entry candle spanning SL → TP
                 spine_top = max(chart_top, min(sl_y, tp_y))
@@ -144,7 +144,7 @@ class TradeOverlay(Widget):
                     pygame.draw.line(surface, GREEN, (entry_x - tick, tp_y), (entry_x + tick, tp_y), 1)
 
                 # Dashed diagonal line from entry price to close price
-                close_y = int(price_to_pixel_calc.find_pixel_from_price(trade.close_price))
+                close_y = int(price_to_pixel_calc.find_pixel_from_price(trade.actual_exit_price))
                 if chart_top <= entry_y <= chart_bottom and chart_top <= close_y <= chart_bottom:
                     self._dashed_diag_line(surface, WHITE, entry_x, entry_y, end_x, close_y)
 
