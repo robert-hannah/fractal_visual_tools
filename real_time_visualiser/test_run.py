@@ -17,20 +17,24 @@ from real_time_visualiser import visualiser
 from real_time_visualiser.internal_types.timescale import Timescale
 
 
+_BASE_TIMESTAMP_MS = 1_700_000_000_000  # Fixed base so trades can reference candle timestamps
+_CANDLE_INTERVAL_MS = 60_000  # 1-minute spacing
+
+
 def build_test_price_registry(low: int = 60_000, high: int = 100_000) -> dict[str, list[dict[str, float | int]]]:
     price_registry = {}
     quart = int((high - low) / 4)
     for ts in Timescale:
         test_candles = [
             {
-                "timestamp_ms": int(randint(0, 1000000000)),
+                "timestamp_ms": _BASE_TIMESTAMP_MS + i * _CANDLE_INTERVAL_MS,
                 "open": float(randint(low + quart, high - quart)),
                 "high": float(randint(high - quart, high)),
                 "low": float(randint(low, low + quart)),
                 "close": float(randint(low + quart, high - quart)),
                 "volume": float(randint(low, high))
             }
-            for _ in range(32)
+            for i in range(32)
         ]
         price_registry[ts.name] = test_candles
 
@@ -89,28 +93,104 @@ def build_trade_overview() -> dict[str, float | int]:
     }
 
 def build_trade_log() -> list[dict[str, float | int | str]]:
+    # Two OPEN trades and two CLOSED trades, all with prices inside the candle range
     return [
         {
-            "uid": f"BTCUSD_L_{i}",
+            "uid": "BTCUSD_L_0",
             "is_valid": True,
-            "trade_size_value": 102.3 + i,
-            "trade_size_with_leverage_value": 402.3 + i,
-            "time_of_candle_ms": 1640995440000,
-            "time_of_signal_ms": 1640995450000 + i * 10_000,
-            "time_of_validation_ms": 1640995460000,
+            "trade_size_value": 102.3,
+            "trade_size_with_leverage_value": 402.3,
+            "time_of_candle_ms": _BASE_TIMESTAMP_MS + 28 * _CANDLE_INTERVAL_MS,
+            "time_of_signal_ms": _BASE_TIMESTAMP_MS + 28 * _CANDLE_INTERVAL_MS + 5_000,
+            "time_of_validation_ms": _BASE_TIMESTAMP_MS + 28 * _CANDLE_INTERVAL_MS + 10_000,
+            "time_of_execution_ms": _BASE_TIMESTAMP_MS + 29 * _CANDLE_INTERVAL_MS + 3_000,
+            "time_of_close_ms": 0,
+            "close_price": 0.0,
             "ticker": "BTCUSD",
             "trade_direction": "LONG",
-            "target_entry_price": 100000 + i,
-            "stop_loss_value": 99000 + i,
-            "stop_loss_percentage": 0.01,
-            "take_profit_value": 101000 + i,
-            "take_profit_percentage": 0.01,
-            "risk_reward_ratio": 1.1 +  i,
-            "signal_agent_name": f"Agent{i}",
-            "trade_state": "ABANDONED",
-            "trade_result_value": -7 + i,
-            "trade_result_percentage": -7 + i,
-        } for i in range(10)
+            "target_entry_price": 78_000.0,
+            "stop_loss_value": 75_500.0,
+            "stop_loss_percentage": 0.032,
+            "take_profit_value": 83_000.0,
+            "take_profit_percentage": 0.064,
+            "risk_reward_ratio": 2.0,
+            "signal_agent_name": "Agent0",
+            "trade_state": "OPEN",
+            "trade_result_value": 0.0,
+            "trade_result_percentage": 0.0,
+        },
+        {
+            "uid": "BTCUSD_S_1",
+            "is_valid": True,
+            "trade_size_value": 80.0,
+            "trade_size_with_leverage_value": 320.0,
+            "time_of_candle_ms": _BASE_TIMESTAMP_MS + 25 * _CANDLE_INTERVAL_MS,
+            "time_of_signal_ms": _BASE_TIMESTAMP_MS + 25 * _CANDLE_INTERVAL_MS + 5_000,
+            "time_of_validation_ms": _BASE_TIMESTAMP_MS + 25 * _CANDLE_INTERVAL_MS + 10_000,
+            "time_of_execution_ms": _BASE_TIMESTAMP_MS + 26 * _CANDLE_INTERVAL_MS + 8_000,
+            "time_of_close_ms": 0,
+            "close_price": 0.0,
+            "ticker": "BTCUSD",
+            "trade_direction": "SHORT",
+            "target_entry_price": 85_000.0,
+            "stop_loss_value": 87_000.0,
+            "stop_loss_percentage": 0.024,
+            "take_profit_value": 80_000.0,
+            "take_profit_percentage": 0.059,
+            "risk_reward_ratio": 2.5,
+            "signal_agent_name": "Agent1",
+            "trade_state": "OPEN",
+            "trade_result_value": 0.0,
+            "trade_result_percentage": 0.0,
+        },
+        {
+            "uid": "BTCUSD_L_2",
+            "is_valid": True,
+            "trade_size_value": 120.0,
+            "trade_size_with_leverage_value": 480.0,
+            "time_of_candle_ms": _BASE_TIMESTAMP_MS + 10 * _CANDLE_INTERVAL_MS,
+            "time_of_signal_ms": _BASE_TIMESTAMP_MS + 10 * _CANDLE_INTERVAL_MS + 5_000,
+            "time_of_validation_ms": _BASE_TIMESTAMP_MS + 10 * _CANDLE_INTERVAL_MS + 10_000,
+            "time_of_execution_ms": _BASE_TIMESTAMP_MS + 11 * _CANDLE_INTERVAL_MS + 2_000,
+            "time_of_close_ms": _BASE_TIMESTAMP_MS + 18 * _CANDLE_INTERVAL_MS + 15_000,
+            "close_price": 75_600.0,
+            "ticker": "BTCUSD",
+            "trade_direction": "LONG",
+            "target_entry_price": 72_000.0,
+            "stop_loss_value": 70_000.0,
+            "stop_loss_percentage": 0.028,
+            "take_profit_value": 76_000.0,
+            "take_profit_percentage": 0.056,
+            "risk_reward_ratio": 2.0,
+            "signal_agent_name": "Agent0",
+            "trade_state": "CLOSED",
+            "trade_result_value": 95.40,
+            "trade_result_percentage": 2.79,
+        },
+        {
+            "uid": "BTCUSD_S_3",
+            "is_valid": True,
+            "trade_size_value": 90.0,
+            "trade_size_with_leverage_value": 360.0,
+            "time_of_candle_ms": _BASE_TIMESTAMP_MS + 5 * _CANDLE_INTERVAL_MS,
+            "time_of_signal_ms": _BASE_TIMESTAMP_MS + 5 * _CANDLE_INTERVAL_MS + 5_000,
+            "time_of_validation_ms": _BASE_TIMESTAMP_MS + 5 * _CANDLE_INTERVAL_MS + 10_000,
+            "time_of_execution_ms": _BASE_TIMESTAMP_MS + 6 * _CANDLE_INTERVAL_MS + 4_000,
+            "time_of_close_ms": _BASE_TIMESTAMP_MS + 14 * _CANDLE_INTERVAL_MS + 20_000,
+            "close_price": 91_350.0,
+            "ticker": "BTCUSD",
+            "trade_direction": "SHORT",
+            "target_entry_price": 90_000.0,
+            "stop_loss_value": 92_000.0,
+            "stop_loss_percentage": 0.022,
+            "take_profit_value": 86_000.0,
+            "take_profit_percentage": 0.044,
+            "risk_reward_ratio": 2.0,
+            "signal_agent_name": "Agent1",
+            "trade_state": "CLOSED",
+            "trade_result_value": -38.70,
+            "trade_result_percentage": -1.52,
+        },
     ]
 
 

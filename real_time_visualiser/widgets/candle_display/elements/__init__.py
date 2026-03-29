@@ -16,4 +16,5 @@ from .cursor import Cursor
 from .grid import Grid
 from .price_line import PriceLine
 from .text_overlay import TextOverlay
+from .trade_overlay import TradeOverlay
 from .x_axis_labels import XAxisLabels

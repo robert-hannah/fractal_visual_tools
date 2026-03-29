@@ -56,6 +56,10 @@ class CandleDisplay(Widget):
                 current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
                 self.standard_wid_size[2] - 8, self.standard_wid_size[3]
             ),
+            TradeOverlay(
+                current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
+                self.standard_wid_size[2] - 8, self.standard_wid_size[3]
+            ),
             EMA(
                 current_width, current_height, self.standard_wid_size[0], self.standard_wid_size[1],
                 self.standard_wid_size[2] - 8, self.standard_wid_size[3]

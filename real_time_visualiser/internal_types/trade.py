@@ -22,6 +22,9 @@ class Trade:
             time_of_candle_ms: int,
             time_of_signal_ms: int,
             time_of_validation_ms: int,
+            time_of_execution_ms: int,
+            time_of_close_ms: int,
+            close_price: float,
             ticker: str,
             trade_direction: str,
             target_entry_price: float,
@@ -42,6 +45,9 @@ class Trade:
         self.time_of_candle_ms = time_of_candle_ms
         self.time_of_signal_ms = time_of_signal_ms
         self.time_of_validation_ms = time_of_validation_ms
+        self.time_of_execution_ms = time_of_execution_ms
+        self.time_of_close_ms = time_of_close_ms
+        self.close_price = close_price
         self.ticker = ticker
         self.trade_direction = trade_direction
         self.target_entry_price = target_entry_price
