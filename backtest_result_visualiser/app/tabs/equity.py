@@ -152,17 +152,35 @@ def _build_figure(store: DataStore, run_value, mode: str, highlighted: list[int]
         else:
             rid = int(run_value)
         if rid in eq.columns:
+            mtm_eq = store.mtm_equity_matrix
+            mtm_dd = store.mtm_drawdown
+
             fig.add_trace(go.Scatter(x=eq.index, y=eq[rid], mode="lines",
                                      line=dict(color=ACCENT, width=2.5),
-                                     name=f"Run {rid:03d}",
-                                     hovertemplate="%{x|%Y-%m-%d}<br>$%{y:,.0f}<extra></extra>"),
+                                     name=f"Run {rid:03d} (closed)",
+                                     hovertemplate="closed<br>%{x|%Y-%m-%d}<br>$%{y:,.0f}<extra></extra>"),
                           row=1, col=1)
+            if rid in mtm_eq.columns:
+                fig.add_trace(go.Scatter(x=mtm_eq.index, y=mtm_eq[rid], mode="lines",
+                                         line=dict(color="#ffd87a", width=1.5, dash="dot"),
+                                         name=f"Run {rid:03d} (MTM, incl. open)",
+                                         opacity=0.85,
+                                         hovertemplate="MTM<br>%{x|%Y-%m-%d}<br>$%{y:,.0f}<extra></extra>"),
+                              row=1, col=1)
+
+            # Drawdown panel: closed (solid) vs MTM (dotted)
             fig.add_trace(go.Scatter(x=dd.index, y=dd[rid] * 100, mode="lines",
                                      line=dict(color=LOSS, width=2),
-                                     name="Drawdown",
+                                     name="Closed-trade DD",
                                      fill="tozeroy", fillcolor="rgba(232,85,110,0.15)",
-                                     hovertemplate="%{x|%Y-%m-%d}<br>%{y:.2f}%<extra></extra>"),
+                                     hovertemplate="closed<br>%{x|%Y-%m-%d}<br>%{y:.2f}%<extra></extra>"),
                           row=2, col=1)
+            if rid in mtm_dd.columns:
+                fig.add_trace(go.Scatter(x=mtm_dd.index, y=mtm_dd[rid] * 100, mode="lines",
+                                         line=dict(color="#ff8c66", width=1.5, dash="dot"),
+                                         name="MTM DD",
+                                         hovertemplate="MTM<br>%{x|%Y-%m-%d}<br>%{y:.2f}%<extra></extra>"),
+                              row=2, col=1)
 
     fig.add_trace(go.Scatter(x=bh.index, y=bh.values, mode="lines",
                              line=dict(color=BENCHMARK, width=1.6, dash="dash"),

@@ -15,6 +15,7 @@ from dash import dcc, html
 from backtest_result_visualiser.app.components.formatting import (
     fmt_money, fmt_number, fmt_pct, tone_for_value,
 )
+from backtest_result_visualiser.app.components.info_icon import info_icon
 from backtest_result_visualiser.app.components.kpi_tile import kpi_grid, kpi_tile, panel_title
 from backtest_result_visualiser.app.metric_info import METRIC_INFO, PANEL_INFO
 from backtest_result_visualiser.app.theme import (
@@ -23,6 +24,18 @@ from backtest_result_visualiser.app.theme import (
 from backtest_result_visualiser.core import DataStore
 from backtest_result_visualiser.core.aggregates import convergence_summary
 from backtest_result_visualiser.core.benchmark import buy_and_hold_return_pct
+from backtest_result_visualiser.core.integrity import overall_status
+
+
+SHARPE_INFO_EXTRA = (
+    "**Three Sharpe variants** are shown to expose autocorrelation in your "
+    "trade returns:\n\n"
+    "* **Daily** — from daily equity changes\n"
+    "* **Per-trade** — from per-trade returns, annualised by trade cadence\n"
+    "* **Newey-West** — per-trade with serial-correlation adjustment\n\n"
+    "If they disagree, **trust the lowest**. A big gap between per-trade and "
+    "Newey-West means winning streaks are inflating the raw Sharpe."
+)
 
 
 def layout(store: DataStore, run_value) -> html.Div:
@@ -32,22 +45,40 @@ def layout(store: DataStore, run_value) -> html.Div:
     if is_all:
         total_return = metrics["total_return_pct"].median()
         sharpe = metrics["sharpe"].median()
-        max_dd = metrics["max_drawdown_pct"].median()
+        pt_sharpe = metrics["per_trade_sharpe"].median()
+        nw_sharpe = metrics["nw_sharpe"].median()
+        max_dd = (store.mtm_drawdown.min() * 100).median()
         win_rate = metrics["win_rate"].median()
         trade_count = metrics["total_trades"].median()
         scope_label = "MEDIAN ACROSS RUNS"
+        # Cross-run variance ratios — surface instability
+        var_ratios = {
+            "total_return_pct": _var_ratio(metrics, "total_return_pct"),
+            "sharpe":           _var_ratio(metrics, "sharpe"),
+            "win_rate":         _var_ratio(metrics, "win_rate"),
+            "total_trades":     _var_ratio(metrics, "total_trades"),
+        }
     else:
         rid = int(run_value)
         total_return = metrics.loc[rid, "total_return_pct"]
         sharpe = metrics.loc[rid, "sharpe"]
-        max_dd = metrics.loc[rid, "max_drawdown_pct"]
+        pt_sharpe = metrics.loc[rid, "per_trade_sharpe"]
+        nw_sharpe = metrics.loc[rid, "nw_sharpe"]
+        # Single-run MTM DD
+        if rid in store.mtm_drawdown.columns:
+            max_dd = float(store.mtm_drawdown[rid].min()) * 100
+        else:
+            max_dd = metrics.loc[rid, "max_drawdown_pct"]
         win_rate = metrics.loc[rid, "win_rate"]
         trade_count = metrics.loc[rid, "total_trades"]
         scope_label = f"RUN {rid:03d}"
+        var_ratios = {k: None for k in ("total_return_pct", "sharpe", "win_rate", "total_trades")}
 
     bh_return = buy_and_hold_return_pct(store.prices, store.backtest_start, store.backtest_end)
     edge = total_return - bh_return
     conv = convergence_summary(metrics)
+
+    sharpe_warning = _sharpe_disagreement_warning(sharpe, pt_sharpe, nw_sharpe)
 
     return html.Div([
         html.Div(scope_label, className="panel-title",
@@ -56,21 +87,28 @@ def layout(store: DataStore, run_value) -> html.Div:
             kpi_tile("Total Return", fmt_pct(total_return, sign=True),
                      delta=f"vs HODL: {fmt_pct(edge, sign=True)}",
                      tone=tone_for_value(total_return),
-                     info=METRIC_INFO["total_return_pct"]),
-            kpi_tile("Sharpe Ratio", fmt_number(sharpe, 2),
-                     delta="annualised",
+                     info=METRIC_INFO["total_return_pct"],
+                     variance_ratio=var_ratios["total_return_pct"]),
+            kpi_tile("Sharpe (daily)", fmt_number(sharpe, 2),
+                     delta=f"per-trade {pt_sharpe:.2f} · NW {nw_sharpe:.2f}",
                      tone="accent" if sharpe > 1 else "default",
-                     info=METRIC_INFO["sharpe"]),
-            kpi_tile("Max Drawdown", fmt_pct(max_dd),
-                     delta="trough from peak",
+                     info=SHARPE_INFO_EXTRA,
+                     variance_ratio=var_ratios["sharpe"]),
+            kpi_tile("Max Drawdown (MTM)", fmt_pct(max_dd),
+                     delta="incl. open positions",
                      tone=tone_for_value(max_dd),
-                     info=METRIC_INFO["max_drawdown_pct"]),
+                     info="Worst peak-to-trough fall when open positions are "
+                          "marked-to-market against end-of-day BTC. **This is "
+                          "the realistic risk number**, not the closed-trade "
+                          "drawdown elsewhere."),
             kpi_tile("Win Rate", fmt_pct(win_rate, 1),
                      delta=f"{fmt_number(trade_count, 0)} trades",
-                     info=METRIC_INFO["win_rate"]),
+                     info=METRIC_INFO["win_rate"],
+                     variance_ratio=var_ratios["win_rate"]),
             kpi_tile("Trade Count", fmt_number(trade_count, 0),
                      delta="closed positions",
-                     info=METRIC_INFO["total_trades"]),
+                     info=METRIC_INFO["total_trades"],
+                     variance_ratio=var_ratios["total_trades"]),
             kpi_tile("Buy & Hold", fmt_pct(bh_return, sign=True),
                      delta="same window",
                      tone=tone_for_value(bh_return),
@@ -80,7 +118,9 @@ def layout(store: DataStore, run_value) -> html.Div:
                           "vs just holding."),
         ),
 
-        # Convergence widget — sits above the main equity/verdict row
+        sharpe_warning if sharpe_warning else html.Div(),
+
+        # Convergence widget
         html.Div(className="panel", children=_convergence_panel(conv)),
 
         html.Div(className="row", children=[
@@ -96,7 +136,45 @@ def layout(store: DataStore, run_value) -> html.Div:
             ]),
             html.Div(className="col-narrow panel", children=_verdict_panel(store, run_value)),
         ]),
+
+        # Health-check strip — at the bottom of the page so it doesn't dominate
+        # the visual hierarchy, but always visible.
+        html.Div(className="panel", children=_health_panel(store)),
     ])
+
+
+def _var_ratio(metrics, key: str) -> float | None:
+    """Cross-run σ / |median|; clipped to None if median is too small to be meaningful."""
+    series = metrics[key].replace([np.inf, -np.inf], np.nan).dropna()
+    if len(series) < 2:
+        return None
+    med = series.median()
+    if abs(med) < 1e-9:
+        return None
+    return float(series.std() / abs(med))
+
+
+def _sharpe_disagreement_warning(daily, pt, nw):
+    """Render a banner when the three Sharpe variants diverge notably."""
+    candidates = [v for v in (daily, pt, nw) if v is not None and np.isfinite(v)]
+    if len(candidates) < 2:
+        return None
+    spread = max(candidates) - min(candidates)
+    # Worth warning when the spread exceeds 0.5 of a Sharpe point AND the
+    # lowest is < 80% of the highest
+    if spread < 0.5 or min(candidates) > 0.8 * max(candidates):
+        return None
+    return html.Div(
+        className="health-banner warn",
+        children=[
+            html.Span("⚠"),
+            html.Span([
+                html.B("Sharpe variants disagree. "),
+                f"Daily {daily:.2f} · Per-trade {pt:.2f} · Newey-West {nw:.2f}. ",
+                "Trade returns are likely autocorrelated — trust the lowest.",
+            ]),
+        ],
+    )
 
 
 def _convergence_panel(conv: dict) -> list:
@@ -139,22 +217,13 @@ def _convergence_panel(conv: dict) -> list:
 def _convergence_explainer(conv: dict) -> str:
     overall = conv["overall_pct"]
     if overall >= 80:
-        return (
-            f"All headline metrics have settled within tight bounds — running "
-            f"more Monte Carlo iterations would change the medians by very little. "
-            f"You can trust the numbers as estimates of the strategy's true behaviour."
-        )
+        return ("All headline metrics have settled within tight bounds — running "
+                "more Monte Carlo iterations would change the medians by very little.")
     if overall >= 50:
-        return (
-            f"Most headline metrics are stable but at least one is still moving. "
-            f"Running another batch of ~50 iterations would likely tighten things up. "
-            f"Treat current medians as provisional."
-        )
-    return (
-        f"Headline metrics are still drifting noticeably across runs — single-run "
-        f"results are unreliable. Strongly recommend doubling the number of "
-        f"Monte Carlo iterations before drawing conclusions."
-    )
+        return ("Most headline metrics are stable but at least one is still moving. "
+                "Another ~50 iterations would likely tighten things up.")
+    return ("Headline metrics are still drifting across runs — single-run results "
+            "are unreliable. Strongly recommend doubling the number of MC iterations.")
 
 
 def _equity_figure(store: DataStore, run_value) -> go.Figure:
@@ -259,6 +328,38 @@ def _verdict_panel(store: DataStore, run_value) -> list:
         html.Div(f"mean Sharpe {sharpe_mean:.2f} · final balance σ {final_bal_std_pct:.1f}%",
                  style={"color": "#5b6377", "fontSize": "10px", "marginTop": "10px",
                         "fontFamily": "JetBrains Mono, monospace"}),
+    ]
+
+
+def _health_panel(store: DataStore) -> list:
+    checks = store.health_checks
+    status = overall_status(checks)
+
+    banner_text = {
+        "ok":   "All data integrity checks passed.",
+        "warn": "Minor data integrity issues — see below. Metrics are still trustworthy.",
+        "bad":  "DATA INTEGRITY PROBLEMS DETECTED. Do not trust any number on this dashboard until fixed.",
+    }[status]
+
+    pills = []
+    for c in checks:
+        pills.append(html.Div(className=f"health-pill {c.status}", children=[
+            html.Div(className="dot"),
+            html.Div([
+                html.Div([html.Span(c.name, className="name"),
+                          info_icon(c.explanation)],
+                         style={"display": "flex", "alignItems": "center"}),
+                html.Div(c.detail, className="detail"),
+            ]),
+        ]))
+
+    return [
+        panel_title("Data integrity health checks",
+                    info="Sanity tests on the input data. Issues here propagate into "
+                         "every metric on the dashboard, so green is critical before "
+                         "deploying to live trading."),
+        html.Div(banner_text, className=f"health-banner {status}"),
+        html.Div(pills, className="health-strip"),
     ]
 
 

@@ -72,7 +72,9 @@ METRIC_GROUPS: dict[str, list[MetricSpec]] = {
         MetricSpec("max_consecutive_losses", "Max Loss Streak", lambda v: fmt_number(v, 0), False),
     ],
     "Risk-Adjusted": [
-        MetricSpec("sharpe", "Sharpe", lambda v: fmt_number(v, 2), True),
+        MetricSpec("sharpe", "Sharpe (daily)", lambda v: fmt_number(v, 2), True),
+        MetricSpec("per_trade_sharpe", "Sharpe (per-trade)", lambda v: fmt_number(v, 2), True),
+        MetricSpec("nw_sharpe", "Sharpe (Newey-West)", lambda v: fmt_number(v, 2), True),
         MetricSpec("sortino", "Sortino", lambda v: fmt_number(v, 2), True),
         MetricSpec("calmar", "Calmar", lambda v: fmt_number(v, 2), True),
         MetricSpec("recovery_factor", "Recovery Factor", lambda v: fmt_number(v, 2), True),

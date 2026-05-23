@@ -17,11 +17,18 @@ from backtest_result_visualiser.core.benchmark import buy_and_hold_curve
 from backtest_result_visualiser.core.equity import (
     STARTING_BALANCE,
     build_daily_equity_matrix,
+    build_mtm_equity_matrix,
     drawdown_matrix,
     percentile_bands,
 )
+from backtest_result_visualiser.core.integrity import run_health_checks
 from backtest_result_visualiser.core.loader import load_prices, load_trades
 from backtest_result_visualiser.core.metrics import compute_all_run_metrics
+from backtest_result_visualiser.core.regime import (
+    classify_regimes,
+    daily_price_with_smas,
+    label_trades_with_regime,
+)
 
 
 class DataStore:
@@ -81,6 +88,40 @@ class DataStore:
     @cached_property
     def drawdown(self) -> pd.DataFrame:
         return drawdown_matrix(self.equity_matrix)
+
+    @cached_property
+    def mtm_equity_matrix(self) -> pd.DataFrame:
+        print("[DataStore] Building MTM equity matrix...")
+        t0 = time.perf_counter()
+        out = build_mtm_equity_matrix(self._trades, self._prices, self.starting_balance)
+        print(f"[DataStore] MTM equity matrix {out.shape} in {time.perf_counter() - t0:.1f}s")
+        return out
+
+    @cached_property
+    def mtm_drawdown(self) -> pd.DataFrame:
+        return drawdown_matrix(self.mtm_equity_matrix)
+
+    # ---------------------------------------------------------------- regime
+    @cached_property
+    def daily_prices_with_smas(self) -> pd.DataFrame:
+        return daily_price_with_smas(self._prices)
+
+    @cached_property
+    def regime_series(self) -> pd.Series:
+        return classify_regimes(self.daily_prices_with_smas)
+
+    @cached_property
+    def trades_with_regime(self) -> pd.DataFrame:
+        print("[DataStore] Labelling trades with regime...")
+        t0 = time.perf_counter()
+        out = label_trades_with_regime(self._trades, self.regime_series)
+        print(f"[DataStore] Regime labels in {time.perf_counter() - t0:.1f}s")
+        return out
+
+    # ---------------------------------------------------------------- health
+    @cached_property
+    def health_checks(self):
+        return run_health_checks(self._trades, self._prices)
 
     # ---------------------------------------------------------------- metrics
     @cached_property

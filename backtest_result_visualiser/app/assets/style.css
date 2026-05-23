@@ -147,6 +147,14 @@ html, body {
   color: var(--text-muted);
   margin-top: 2px;
 }
+.kpi-tile .delta.variance-warn {
+  color: var(--accent);
+  font-weight: 600;
+}
+.kpi-tile .delta.variance-bad {
+  color: var(--loss);
+  font-weight: 600;
+}
 .kpi-tile .value.positive { color: var(--win); }
 .kpi-tile .value.negative { color: var(--loss); }
 .kpi-tile .value.accent   { color: var(--accent); }
@@ -363,3 +371,48 @@ html, body {
   color: var(--text);
   text-align: right;
 }
+
+/* --------------------------------------------------------------------- health check strip */
+.health-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+.health-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #11151c;
+  border: 1px solid var(--divider);
+  font-size: 12px;
+  position: relative;
+}
+.health-pill .dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.health-pill.ok   .dot { background: var(--win); box-shadow: 0 0 0 3px rgba(63,178,127,0.18); }
+.health-pill.warn .dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(245,165,36,0.18); }
+.health-pill.bad  .dot { background: var(--loss); box-shadow: 0 0 0 3px rgba(232,85,110,0.18); }
+.health-pill .name { color: var(--text); font-weight: 500; }
+.health-pill .detail {
+  color: var(--text-dim);
+  font-size: 10.5px;
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.health-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.health-banner.ok   { background: rgba(63,178,127,0.10);  border: 1px solid rgba(63,178,127,0.4); color: var(--win); }
+.health-banner.warn { background: rgba(245,165,36,0.10);  border: 1px solid rgba(245,165,36,0.4); color: var(--accent); }
+.health-banner.bad  { background: rgba(232,85,110,0.10);  border: 1px solid rgba(232,85,110,0.4); color: var(--loss); }

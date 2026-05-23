@@ -36,6 +36,33 @@ def _max_consecutive(series: pd.Series, condition_value: bool) -> int:
     return int(matching.max()) if not matching.empty else 0
 
 
+def _newey_west_std(returns: np.ndarray, lag: int | None = None) -> float:
+    """
+    Newey-West standard error of the mean for a serially correlated return series.
+
+    Uses the Bartlett (triangular) kernel with bandwidth `lag` (default
+    floor(N^(1/3))). When returns are i.i.d. this reduces to the ordinary
+    s.d./sqrt(N). When returns are positively autocorrelated it is larger,
+    which is what we want — Sharpe computed from it will be smaller and
+    more honest.
+    """
+    n = len(returns)
+    if n < 4:
+        return 0.0
+    if lag is None:
+        lag = max(1, int(np.floor(n ** (1.0 / 3.0))))
+    centred = returns - returns.mean()
+    # gamma_0 = variance; gamma_k = autocovariance at lag k
+    gamma_0 = float((centred * centred).mean())
+    variance = gamma_0
+    for k in range(1, lag + 1):
+        weight = 1.0 - k / (lag + 1.0)
+        gamma_k = float((centred[k:] * centred[:-k]).mean())
+        variance += 2.0 * weight * gamma_k
+    variance = max(variance, 0.0)  # negative-definite long-run var → floor at 0
+    return float(np.sqrt(variance / n))
+
+
 # --------------------------------------------------------------- per-run metrics
 
 
@@ -80,6 +107,27 @@ def compute_run_metrics(run_trades: pd.DataFrame, equity_curve: pd.Series) -> di
         _safe_div(mean_r, downside_std) * np.sqrt(TRADING_DAYS_PER_YEAR)
         if downside_std
         else 0.0
+    )
+
+    # Per-trade Sharpe: more representative for high-frequency strategies.
+    # Annualisation factor: how many trades per year on this run's cadence.
+    pct_returns = pcts / 100.0  # result_pct is in % units
+    pt_mean = float(pct_returns.mean()) if len(pct_returns) else 0.0
+    pt_std = float(pct_returns.std(ddof=1)) if len(pct_returns) > 1 else 0.0
+    trades_per_year = _safe_div(
+        len(pct_returns) * 60 * 24 * 365, max(backtest_span_minutes, 1)
+    )
+    per_trade_sharpe = (
+        pt_mean / pt_std * np.sqrt(trades_per_year) if pt_std else 0.0
+    )
+
+    # Newey-West adjusted Sharpe — accounts for autocorrelation in trade returns
+    nw_sem = _newey_west_std(pct_returns) if len(pct_returns) > 3 else 0.0
+    # Recover an annualised Sharpe-style number: mean / (NW_sem * sqrt(N)) * sqrt(trades_per_year)
+    # Equivalent to: mean / NW_std * sqrt(trades_per_year), where NW_std = NW_sem * sqrt(N)
+    nw_std = nw_sem * np.sqrt(len(pct_returns)) if nw_sem > 0 else 0.0
+    nw_sharpe = (
+        pt_mean / nw_std * np.sqrt(trades_per_year) if nw_std else 0.0
     )
 
     # Drawdown stats
@@ -150,6 +198,8 @@ def compute_run_metrics(run_trades: pd.DataFrame, equity_curve: pd.Series) -> di
         "max_drawdown_pct": max_dd_pct,
         # Risk-adjusted
         "sharpe": float(sharpe),
+        "per_trade_sharpe": float(per_trade_sharpe),
+        "nw_sharpe": float(nw_sharpe),
         "sortino": float(sortino),
         "calmar": float(calmar),
         "recovery_factor": float(recovery),
@@ -172,7 +222,8 @@ def _empty_run_metrics() -> dict[str, float]:
         "avg_gap_minutes", "longest_gap_minutes", "trades_per_day", "time_in_market_pct",
         "max_consecutive_wins", "max_consecutive_losses",
         "total_return_pct", "final_balance", "max_drawdown_pct",
-        "sharpe", "sortino", "calmar", "recovery_factor", "ulcer_index",
+        "sharpe", "per_trade_sharpe", "nw_sharpe", "sortino", "calmar",
+        "recovery_factor", "ulcer_index",
         "long_win_rate", "short_win_rate", "long_avg_return_value", "short_avg_return_value",
     ]
     return {k: 0.0 for k in keys}

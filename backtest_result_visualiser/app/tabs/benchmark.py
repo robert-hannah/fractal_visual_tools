@@ -24,6 +24,7 @@ from backtest_result_visualiser.app.theme import (
 from backtest_result_visualiser.core import DataStore
 from backtest_result_visualiser.core.benchmark import buy_and_hold_return_pct
 from backtest_result_visualiser.core.metrics import TRADING_DAYS_PER_YEAR
+from backtest_result_visualiser.core.robustness import alpha_bootstrap_test
 
 
 def layout(store: DataStore, run_value) -> html.Div:
@@ -38,7 +39,27 @@ def layout(store: DataStore, run_value) -> html.Div:
 
     info_ratio, beta, correlation = _alpha_stats(store, rid)
 
+    # Bootstrap alpha test
+    equity = store.run_equity(rid)
+    strat_r = equity.pct_change().dropna()
+    bh_r = store.buy_hold_curve.pct_change().dropna()
+    alpha = alpha_bootstrap_test(strat_r, bh_r, n_bootstrap=3000)
+    alpha_class = {"convincing": "ok", "suggestive": "warn", "no edge": "bad"}[alpha["verdict"]]
+    alpha_banner = html.Div(className=f"health-banner {alpha_class}", children=[
+        html.Span("⛬" if alpha["verdict"] == "convincing" else
+                  "≈" if alpha["verdict"] == "suggestive" else "✕"),
+        html.Span([
+            html.B(f"Alpha test — {alpha['verdict'].title()}.  "),
+            f"H0: strategy daily return ≤ buy-and-hold. "
+            f"p = {alpha['p_value']:.3f}, mean daily excess = "
+            f"{alpha['observed_mean_excess']*100:+.4f}%, "
+            f"95% CI [{alpha['ci_low_95']*100:+.4f}%, {alpha['ci_high_95']*100:+.4f}%] "
+            f"(n = {alpha['n_obs']} days, run {rid:03d}).",
+        ]),
+    ])
+
     return html.Div([
+        alpha_banner,
         kpi_grid(
             kpi_tile("Median strategy return", fmt_pct(median_return, sign=True),
                      delta="across runs", tone=tone_for_value(median_return),

@@ -20,6 +20,8 @@ from backtest_result_visualiser.app.tabs import (
     equity as equity_tab,
     metrics as metrics_tab,
     overview as overview_tab,
+    regimes as regimes_tab,
+    robustness as robustness_tab,
     timeline as timeline_tab,
 )
 from backtest_result_visualiser.app.theme import register_plotly_template
@@ -33,7 +35,9 @@ TABS = [
     ("metrics", "Trade Metrics", metrics_tab),
     ("timeline", "Trade Timeline", timeline_tab),
     ("distributions", "Distributions", distributions_tab),
+    ("regimes", "Regimes", regimes_tab),
     ("benchmark", "vs Buy & Hold", benchmark_tab),
+    ("robustness", "Robustness", robustness_tab),
     ("convergence", "Convergence", convergence_tab),
 ]
 

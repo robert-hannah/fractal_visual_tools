@@ -21,8 +21,16 @@ def kpi_tile(
     tile_id: str | dict | None = None,
     clickable: bool = False,
     info: str | None = None,
+    variance_ratio: float | None = None,    # σ/|median| — when high, colour the delta line
 ) -> html.Div:
-    """A single KPI tile. Used in dense rows across the dashboard."""
+    """A single KPI tile. Used in dense rows across the dashboard.
+
+    `variance_ratio` controls a subtle warning on the delta line:
+      - < 0.30 → no styling
+      - 0.30 – 0.50 → amber
+      - > 0.50 → red
+    Set on tiles that show aggregate medians, to surface cross-run instability.
+    """
     classes = ["kpi-tile"]
     if clickable:
         classes.append("clickable")
@@ -41,7 +49,13 @@ def kpi_tile(
         html.Div(value, className=" ".join(value_classes)),
     ]
     if delta:
-        children.append(html.Div(delta, className="delta"))
+        delta_classes = ["delta"]
+        if variance_ratio is not None:
+            if variance_ratio > 0.50:
+                delta_classes.append("variance-bad")
+            elif variance_ratio > 0.30:
+                delta_classes.append("variance-warn")
+        children.append(html.Div(delta, className=" ".join(delta_classes)))
 
     props = dict(className=" ".join(classes), children=children)
     if tile_id is not None:

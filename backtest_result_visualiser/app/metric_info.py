@@ -13,6 +13,18 @@ METRIC_INFO: dict[str, str] = {
         "Rule of thumb: **>1** is decent, **>2** is excellent, **>3** is rare. "
         "Penalises *all* volatility — calm upward grinds look better than wild ones."
     ),
+    "per_trade_sharpe": (
+        "**Per-trade Sharpe.** Computed from the *per-trade* return series, "
+        "annualised by trade cadence. More representative than daily Sharpe "
+        "for high-frequency strategies. *Often overstated* if trades are "
+        "autocorrelated — compare with Newey-West Sharpe."
+    ),
+    "nw_sharpe": (
+        "**Newey-West adjusted Sharpe.** Per-trade Sharpe with serial-correlation "
+        "adjustment (Bartlett kernel, lag = N^⅓). If positive autocorrelation exists "
+        "(winning streaks), the unadjusted Sharpe overstates the edge — this number "
+        "is the more honest one. **Trust this when in doubt.**"
+    ),
     "sortino": (
         "**Sortino ratio.** Same as Sharpe but only the *downside* volatility "
         "is in the denominator — upside swings don't count against you.\n\n"
