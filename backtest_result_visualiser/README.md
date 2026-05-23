@@ -219,3 +219,6 @@ in this README need to be revisited. When making a meaningful change to the
 underlying simulation, do a paired diff: re-run the same MC seed before and
 after, and confirm the dashboard's distributions move in the expected
 direction.
+
+
+claude --resume 7eda0758-eb2a-4317-bd0e-f483bfc34d05

@@ -5,7 +5,9 @@
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Standard
+import time
 from pathlib import Path
+from typing import Any
 
 # Package
 import dash
@@ -40,6 +42,19 @@ TABS = [
     ("robustness", "Robustness", robustness_tab),
     ("convergence", "Convergence", convergence_tab),
 ]
+
+# Scopes pre-rendered at startup. Other run IDs are cached lazily as visited.
+PRECACHE_SCOPES: tuple = ("all", 0)
+
+# Module-level layout cache. Keys are (tab_key, str(run_value)).
+_LAYOUT_CACHE: dict[tuple[str, str], Any] = {}
+
+
+def _cache_key(active: str, run_value) -> tuple[str, str]:
+    """Normalise the run_value side so 'all' and None map to the same key."""
+    if run_value is None:
+        run_value = "all"
+    return (active, str(run_value))
 
 
 def create_app() -> dash.Dash:
@@ -88,7 +103,26 @@ def create_app() -> dash.Dash:
     ])
 
     _register_callbacks(app, store)
+
+    # Pre-build the "all-runs" and "run 000" layouts for every tab so the
+    # first visit is instant. Other scopes get cached lazily on first visit.
+    _prebuild_layouts(store)
+
     return app
+
+
+def _prebuild_layouts(store) -> None:
+    n_total = len(TABS) * len(PRECACHE_SCOPES)
+    print(f"[Prebuild] Pre-rendering {n_total} tab layouts...")
+    t_total = time.perf_counter()
+    for key, _label, mod in TABS:
+        for run_value in PRECACHE_SCOPES:
+            t0 = time.perf_counter()
+            _LAYOUT_CACHE[_cache_key(key, run_value)] = mod.layout(store, run_value)
+            print(f"  [Prebuild]   {key:14s} run={str(run_value):5s} → "
+                  f"{time.perf_counter() - t0:5.2f}s")
+    print(f"[Prebuild] Done in {time.perf_counter() - t_total:.1f}s · "
+          f"{len(_LAYOUT_CACHE)} layouts cached")
 
 
 def _register_callbacks(app: dash.Dash, store) -> None:
@@ -116,15 +150,26 @@ def _register_callbacks(app: dash.Dash, store) -> None:
         ]
 
     # Render tab content for the active tab. Run-selector changes also re-render.
+    # First we look in the layout cache; if miss, we build then cache so future
+    # visits to the same (tab, run_value) are instant too.
+    tab_map = {key: mod for key, _, mod in TABS}
+
     @app.callback(
         Output("tab-content", "children"),
         Input("active-tab", "data"),
         Input("run-selector", "value"),
     )
     def _render_tab(active, run_value):
-        tab_map = {key: mod for key, _, mod in TABS}
+        key = _cache_key(active, run_value)
+        if key in _LAYOUT_CACHE:
+            return _LAYOUT_CACHE[key]
         module = tab_map.get(active, overview_tab)
-        return module.layout(store, run_value)
+        t0 = time.perf_counter()
+        layout = module.layout(store, run_value)
+        _LAYOUT_CACHE[key] = layout
+        print(f"[LayoutCache] miss → built {active} run={run_value!s} "
+              f"in {time.perf_counter() - t0:.2f}s ({len(_LAYOUT_CACHE)} cached)")
+        return layout
 
     # Show/hide highlight strip and update its summary text
     @app.callback(
