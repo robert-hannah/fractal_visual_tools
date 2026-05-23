@@ -15,7 +15,7 @@ fi
 # Create virtual environment
 if [ ! -d "$VENV_DIR" ]; then
     echo "Creating virtual environment in $VENV_DIR..."
-    python3.11 -m venv "$VENV_DIR"
+    python3.12 -m venv "$VENV_DIR"
 else
     echo "Virtual environment already exists in $VENV_DIR."
 fi

@@ -41,7 +41,7 @@ class Window:
         os.environ['SDL_VIDEO_WINDOW_POS'] = f"{3300},0"
         pygame.init()
         pygame.display.set_caption("FRACTAL Live Viewer")
-        icon = pygame.image.load(Path(__file__).resolve().parent / "FRACTAL_logo.jpeg")
+        icon = pygame.image.load(Path(__file__).resolve().parent / "FRACTAL_logo.png")
         pygame.display.set_icon(icon)
         self._screen = pygame.display.set_mode((INITIAL_WIDTH, INITIAL_HEIGHT))
         self._clock = pygame.time.Clock()
