@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fractal-visual-tools"
+version = "1.0.0"
+description = "Visualisation and analysis tooling for the FRACTAL automated crypto trading framework"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Robert Hannah" }]
+keywords = ["backtesting", "trading", "visualisation", "dashboard", "monte-carlo"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+
+# Lower bounds only. requirements.txt holds the exact versions this was
+# developed and tested against; install from that for a reproducible env.
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "dash>=3.0",
+    "plotly>=6.0",
+    "dash-bootstrap-components>=2.0",
+    "pygame>=2.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/robert-hannah/fractal_visual_tools"
+Issues = "https://github.com/robert-hannah/fractal_visual_tools/issues"
+
+[project.scripts]
+fractal-backtest-visualiser = "backtest_result_visualiser.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["backtest_result_visualiser*", "real_time_visualiser*"]
+exclude = ["venv*", "*.data.*"]
+
+[tool.setuptools.package-data]
+backtest_result_visualiser = ["app/assets/*", "*.png"]
+real_time_visualiser = ["*.png", "*.jpeg"]

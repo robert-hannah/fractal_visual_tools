@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  FractalVisualTools: Iteration 1
-#  Reuse of this software or any components within without prior permission is strictly prohibited.
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Standard
 import time
@@ -201,21 +201,17 @@ def build_trade_log() -> list[dict[str, float | int | str]]:
 if __name__ == "__main__":
     visualiser.start_visual()
 
-    while True:
-        visualiser.update_data(
-            build_test_price_registry(),
-            build_test_feature_registry(),
-            build_account_data(),
-            build_trade_overview(),
-            build_trade_log()
-        )
-        time.sleep(5)
-
-
-
-# In the visualiser, explain margin level, used margin and call at X
-# These three values sit on the margin note row beneath the rings, rendered in a single line coloured by danger state. Here's what each one actually means in context:
-# Margin Level — this is the headline safety ratio, expressed as a multiple (e.g. 32.97×). It answers "how many times over can my equity cover my used margin right now?" Higher is safer. The widget computes it as equity / used_margin. At 32.97× you're extremely safe; as it approaches 1.0× you're at the call threshold. The ring visualises this as danger_fraction = call_level / margin_level, so the ring fills toward 100% as the level drops toward the call — which is the right visual direction (empty = safe, full = danger).
-# Used Margin — the actual cash the broker has ring-fenced from your account as collateral against your open positions. It's not a loss, it's locked. Computed as full_notional_exposure × margin_rate, so at 4.5× leverage on £4,122 of deployed capital with a 2% margin rate, the broker locks up £4,122 × 4.5 × 0.02 = £371. The rest of your equity is free. If you close all trades, used margin returns to zero.
-# Call at £X — the equity level at which your broker will issue a margin call, computed as used_margin × call_level. With call_level = 1.0, this is simply used_margin itself — meaning the call fires the moment your floating equity drops to equal what the broker has locked up. At the current numbers that's around £371, against equity of £12,302 — so you'd need to lose roughly £11,931 of unrealised value before it triggered. This figure is the most actionable of the three: it's a concrete £ floor your equity must not hit.
-# The three together tell one story: you have £12,302 of equity, the broker has locked £371 of it, and you'd need to lose £11,931 before they act — which is why showing them on one line in the same colour as the margin risk ring is the right design choice.
+    try:
+        while visualiser.is_running():
+            visualiser.update_data(
+                build_test_price_registry(),
+                build_test_feature_registry(),
+                build_account_data(),
+                build_trade_overview(),
+                build_trade_log()
+            )
+            time.sleep(5)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        visualiser.stop_visual()

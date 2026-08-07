@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  FractalVisualTools: Iteration 1
-#  Reuse of this software or any components within without prior permission is strictly prohibited.
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Standard
 from queue import Queue
@@ -38,7 +38,11 @@ class Window:
         self.candle_zoom_factor = 1.0
 
     def _render_loop(self):
-        os.environ['SDL_VIDEO_WINDOW_POS'] = f"{3300},0"
+        # Centre on the primary display by default. Set SDL_VIDEO_WINDOW_POS
+        # ("<x>,<y>") before calling start_visual() to place the window
+        # yourself — useful for parking it on a second monitor.
+        if "SDL_VIDEO_WINDOW_POS" not in os.environ:
+            os.environ.setdefault("SDL_VIDEO_CENTERED", "1")
         pygame.init()
         pygame.display.set_caption("FRACTAL Live Viewer")
         icon = pygame.image.load(Path(__file__).resolve().parent / "FRACTAL_logo.png")
@@ -116,6 +120,9 @@ class Window:
 
     def stop(self):
         self._running = False
+
+    def is_running(self) -> bool:
+        return self._running
 
     def update_queue(self, candles, features, account_data, trade_overview, trade_log):
         data_dict = {

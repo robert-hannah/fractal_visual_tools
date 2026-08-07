@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  FractalVisualTools: Iteration 1
-#  Reuse of this software or any components within without prior permission is strictly prohibited.
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Standard
 
@@ -25,6 +25,11 @@ def stop_visual():
     global pygame_window
     if pygame_window:
         pygame_window.stop()
+
+def is_running() -> bool:
+    """ True while the window is open. Goes False once the user closes it. """
+    global pygame_window
+    return bool(pygame_window) and pygame_window.is_running()
 
 def update_data(
         candles: dict[str, list[dict[str, float | int]]],

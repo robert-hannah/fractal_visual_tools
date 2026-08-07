@@ -204,4 +204,8 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-backtest_result_visualiser/data/
+# Real backtest output is far too large to commit (~5 GB). Note this ignores the
+# *contents* of data/ rather than the directory itself — git will not descend into
+# an ignored directory, so data/sample/ could not be re-included below if it did.
+backtest_result_visualiser/data/*
+!backtest_result_visualiser/data/sample/

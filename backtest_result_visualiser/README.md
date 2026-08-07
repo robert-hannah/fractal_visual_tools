@@ -10,16 +10,40 @@ honest numbers and robustness checks, not just "pretty backtest looks good".
 ## Running
 
 ```bash
+./GenerateVenv.sh          # first time only — creates venv/ and installs deps
 source venv/bin/activate
+
 python -m backtest_result_visualiser
 ```
 
-Open `http://127.0.0.1:8050/` in a browser. First load is ~10 s (15 M trades
-are loaded and pre-aggregated). `Ctrl+C` in the terminal to stop.
+Open `http://127.0.0.1:8050/` in a browser. `Ctrl+C` in the terminal to stop.
 
-> Bind address is `127.0.0.1` (this machine only). To view from another device
-> on your LAN, change the host in `__main__.py` to `0.0.0.0` — do **not** do
-> this on public wifi.
+With no arguments this runs against the **bundled sample dataset** (5 complete
+runs, ~766 k trades), so a fresh clone works with no setup. Startup takes ~15 s,
+almost all of it in the Robustness tab's null-baseline simulation.
+
+### Against your own data
+
+```bash
+python -m backtest_result_visualiser \
+    --trades-dir /path/to/backtest_results \
+    --prices     /path/to/BTCUSD_1_FULL.csv
+```
+
+Both `.csv` and gzipped `.csv.gz` are accepted. Against a full 100-run dataset
+(~15 M trades) expect a noticeably longer startup.
+
+| Option | Default | Purpose |
+|---|---|---|
+| `--trades-dir` | bundled sample | directory of `trades_<N>.csv[.gz]` |
+| `--prices` | bundled sample | 1-minute OHLCV `.csv` or `.csv.gz` |
+| `--host` | `127.0.0.1` | bind address |
+| `--port` | `8050` | port to serve on |
+| `--debug` | off | Dash debug mode + hot reload |
+
+> Bind address is `127.0.0.1` (this machine only). `--host 0.0.0.0` exposes the
+> dashboard to your whole network and there is **no authentication** — do not
+> do this on untrusted wifi.
 
 ---
 
@@ -30,6 +54,10 @@ data/
 ├── prices/BTCUSD_1_FULL.csv              # 1-minute OHLCV, one row per minute
 └── backtest_results/trades_<N>.csv        # one file per Monte Carlo run
 ```
+
+A gzipped `.csv.gz` is accepted anywhere a `.csv` is, and is how the bundled
+sample in `data/sample/` is stored. Of the price columns, only `timestamp` and
+`close` are actually read; the rest are carried through untouched.
 
 `trades_*.csv` columns (input):
 
@@ -219,6 +247,3 @@ in this README need to be revisited. When making a meaningful change to the
 underlying simulation, do a paired diff: re-run the same MC seed before and
 after, and confirm the dashboard's distributions move in the expected
 direction.
-
-
-claude --resume 7eda0758-eb2a-4317-bd0e-f483bfc34d05

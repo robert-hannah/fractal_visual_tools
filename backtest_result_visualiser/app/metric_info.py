@@ -1,8 +1,9 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  Backtest Result Visualiser — plain-English metric descriptions
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Per-metric tooltip text. Markdown is supported.
 METRIC_INFO: dict[str, str] = {

@@ -1,12 +1,14 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  Backtest Result Visualiser
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Standard
 import time
 from functools import cached_property
+from pathlib import Path
 
 # Package
 import pandas as pd
@@ -22,7 +24,12 @@ from backtest_result_visualiser.core.equity import (
     percentile_bands,
 )
 from backtest_result_visualiser.core.integrity import run_health_checks
-from backtest_result_visualiser.core.loader import load_prices, load_trades
+from backtest_result_visualiser.core.loader import (
+    PRICES_PATH,
+    TRADES_DIR,
+    load_prices,
+    load_trades,
+)
 from backtest_result_visualiser.core.metrics import compute_all_run_metrics
 from backtest_result_visualiser.core.regime import (
     classify_regimes,
@@ -39,12 +46,18 @@ class DataStore:
     the work, subsequent reads are free. The store is built once at app startup.
     """
 
-    def __init__(self, starting_balance: float = STARTING_BALANCE):
+    def __init__(
+        self,
+        starting_balance: float = STARTING_BALANCE,
+        trades_dir: Path = TRADES_DIR,
+        prices_path: Path = PRICES_PATH,
+    ):
         self.starting_balance = starting_balance
-        print("[DataStore] Loading trades and prices...")
+        print(f"[DataStore] Loading trades from {trades_dir}")
+        print(f"[DataStore] Loading prices from {prices_path}")
         t0 = time.perf_counter()
-        self._trades = load_trades()
-        self._prices = load_prices()
+        self._trades = load_trades(trades_dir)
+        self._prices = load_prices(prices_path)
         print(
             f"[DataStore] Loaded {len(self._trades):,} trades across "
             f"{self._trades['run_id'].nunique()} runs and "
@@ -160,8 +173,11 @@ class DataStore:
 _STORE: DataStore | None = None
 
 
-def get_store() -> DataStore:
+def get_store(
+    trades_dir: Path = TRADES_DIR,
+    prices_path: Path = PRICES_PATH,
+) -> DataStore:
     global _STORE
     if _STORE is None:
-        _STORE = DataStore()
+        _STORE = DataStore(trades_dir=trades_dir, prices_path=prices_path)
     return _STORE

@@ -1,8 +1,9 @@
 # -----------------------------------------------------------------------------------------------------------------------
 #  Future-Ready Autonomous Crypto Trading Agent Laboratory (FRACTAL) : ACT3
 #  Backtest Result Visualiser
-#  Ⓒ 2025 Robert Hannah - All rights reserved.
-# ----------------------------------------------------------------------------------------------------------------------
+#  Copyright (c) 2025 Robert Hannah
+#  SPDX-License-Identifier: Apache-2.0
+# -----------------------------------------------------------------------------------------------------------------------
 
 # Standard
 import time
@@ -28,6 +29,7 @@ from backtest_result_visualiser.app.tabs import (
 )
 from backtest_result_visualiser.app.theme import register_plotly_template
 from backtest_result_visualiser.core import get_store
+from backtest_result_visualiser.core.loader import PRICES_PATH, TRADES_DIR
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
@@ -57,9 +59,12 @@ def _cache_key(active: str, run_value) -> tuple[str, str]:
     return (active, str(run_value))
 
 
-def create_app() -> dash.Dash:
+def create_app(
+    trades_dir: Path = TRADES_DIR,
+    prices_path: Path = PRICES_PATH,
+) -> dash.Dash:
     register_plotly_template()
-    store = get_store()
+    store = get_store(trades_dir=trades_dir, prices_path=prices_path)
     # Warm up the heavy caches so the first tab render is instant
     _ = store.equity_matrix
     _ = store.metrics
